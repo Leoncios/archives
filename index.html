@@ -1,0 +1,1767 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" data-app-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+  <title>Fólio — Biblioteca Digital Pessoal</title>
+  <meta name="theme-color" content="#0b0b0e" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fólio" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='118' fill='%23111114'/%3E%3Cpath d='M182 146h162v38H224v64h100v36H224v84h-42V146z' fill='%23f5f5f7'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <style>
+    :root {
+      --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
+      --font-serif:"New York","Cormorant Garamond",Georgia,serif;
+      --radius-sm:12px; --radius-md:18px; --radius-lg:24px; --radius-pill:999px;
+      --ease:cubic-bezier(.22,1,.36,1); --sidebar-w:258px; --bottom-nav-h:68px;
+      --gold:#d4af72; --danger:#e05a67; --success:#34c759;
+    }
+
+    /* MODO ESCURO (PADRÃO) */
+    html[data-app-theme="dark"] {
+      --bg-base:#0b0b0e;
+      --bg-card:#15151a;
+      --bg-surface:#1d1d24;
+      --bg-surface-hover:#26262f;
+      --bg-glass:rgba(16,16,20,.82);
+      --bg-modal:rgba(22,22,28,.94);
+      --text-primary:#f5f5f7;
+      --text-secondary:#9898a3;
+      --text-muted:#63636e;
+      --pill-active-bg:#f5f5f7;
+      --pill-active-text:#0b0b0e;
+      --border-subtle:rgba(255,255,255,.08);
+      --border-strong:rgba(255,255,255,.15);
+      --shadow-card:0 10px 30px rgba(0,0,0,.35);
+      --shadow-book:0 12px 26px -6px rgba(0,0,0,.75),0 4px 10px rgba(0,0,0,.45);
+      --sunburst:repeating-conic-gradient(from 0deg at 50% 85%,rgba(255,255,255,.025) 0deg 12deg,transparent 12deg 24deg);
+    }
+
+    /* MODO CLARO (REFERÊNCIA DA FOTO) */
+    html[data-app-theme="light"] {
+      --bg-base:#ffffff;
+      --bg-card:#f5f5f7;
+      --bg-surface:#efeff2;
+      --bg-surface-hover:#e6e6eb;
+      --bg-glass:rgba(255,255,255,.86);
+      --bg-modal:rgba(255,255,255,.96);
+      --text-primary:#111114;
+      --text-secondary:#6e6e73;
+      --text-muted:#9a9aa2;
+      --pill-active-bg:#111114;
+      --pill-active-text:#ffffff;
+      --border-subtle:rgba(0,0,0,.06);
+      --border-strong:rgba(0,0,0,.12);
+      --shadow-card:0 8px 24px rgba(0,0,0,.06);
+      --shadow-book:0 12px 24px -6px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.08);
+      --sunburst:repeating-conic-gradient(from 0deg at 50% 85%,rgba(0,0,0,.025) 0deg 12deg,transparent 12deg 24deg);
+    }
+
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg-base);color:var(--text-primary);font-family:var(--font-sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;transition:background .25s ease,color .25s ease}
+    button,input,select,textarea{font-family:inherit;color:inherit}
+    button{cursor:pointer;border:none;background:none}
+    img{display:block;max-width:100%}
+    .hidden{display:none!important}
+
+    .app-shell{display:flex;min-height:100dvh}
+    .sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg-card);border-right:1px solid var(--border-subtle);padding:24px 16px 20px;display:flex;flex-direction:column;position:sticky;top:0;height:100dvh;overflow-y:auto}
+    .sidebar-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 20px}
+    .brand-left{display:flex;align-items:center;gap:11px;min-width:0}
+    .brand-mark{width:36px;height:36px;border-radius:11px;background:var(--pill-active-bg);color:var(--pill-active-text);font-family:var(--font-serif);font-size:21px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+    .brand-mark.sm{width:30px;height:30px;font-size:17px;border-radius:9px}
+    .brand-copy{display:flex;flex-direction:column;min-width:0}
+    .brand-title{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+    .brand-title.sm{font-size:18px}
+    .brand-sub{font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .btn-add-main{width:100%;margin-bottom:18px;justify-content:center}
+    .sidebar-nav{display:flex;flex-direction:column;gap:3px}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--text-secondary);font-size:14px;font-weight:500;transition:all .18s var(--ease);text-align:left}
+    .nav-item svg{width:18px;height:18px;flex-shrink:0}
+    .nav-item:hover{background:var(--bg-surface);color:var(--text-primary)}
+    .nav-item.active{background:var(--pill-active-bg);color:var(--pill-active-text);font-weight:600}
+    .nav-badge{margin-left:auto;font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--radius-pill);background:var(--bg-surface);color:var(--text-secondary)}
+    .nav-item.active .nav-badge{background:rgba(128,128,128,.22);color:inherit}
+
+    .sidebar-section-header{display:flex;align-items:center;justify-content:space-between;margin-top:22px;margin-bottom:8px;padding:0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600}
+    .sidebar-collections{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+    .collection-link{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--text-secondary);text-align:left}
+    .collection-link:hover{background:var(--bg-surface);color:var(--text-primary)}
+    .collection-link-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:9px;flex-shrink:0}
+    .collection-link-left{display:flex;align-items:center;min-width:0}
+    .collection-link-left span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sidebar-footer{padding-top:12px;border-top:1px solid var(--border-subtle);margin-top:12px}
+
+    .main-wrapper{flex:1;min-width:0;display:flex;flex-direction:column}
+    .mobile-topbar{display:none}
+    .main-content{width:100%;max-width:1200px;margin:0 auto;padding:30px 34px 60px}
+    .view{display:none;animation:fadeSlideIn .25s var(--ease)}
+    .view.active{display:block}
+    @keyframes fadeSlideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+    /* BOTÕES & ÍCONES */
+    .btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--pill-active-bg);color:var(--pill-active-text);font-weight:600;font-size:13.5px;letter-spacing:-.01em;padding:10px 18px;border-radius:var(--radius-pill);transition:transform .16s var(--ease),opacity .18s}
+    .btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+    .btn-primary:active{transform:scale(.97)}
+    .btn-primary svg,.btn-secondary svg,.btn-ghost svg,.btn-ghost-sm svg{width:16px;height:16px;flex-shrink:0}
+    .btn-sm{padding:7px 14px;font-size:12.5px}
+    .btn-secondary{display:inline-flex;align-items:center;gap:8px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-subtle);font-weight:500;font-size:13.5px;padding:9px 16px;border-radius:var(--radius-pill);transition:background .18s}
+    .btn-secondary:hover{background:var(--bg-surface-hover)}
+    .btn-ghost{display:inline-flex;align-items:center;gap:8px;color:var(--text-secondary);font-size:13.5px;font-weight:500;padding:9px 14px;border-radius:var(--radius-pill)}
+    .btn-ghost:hover{background:var(--bg-surface);color:var(--text-primary)}
+    .btn-ghost-sm{display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary);font-size:12.5px;font-weight:500;padding:6px 11px;border-radius:var(--radius-pill)}
+    .btn-ghost-sm:hover{background:var(--bg-surface);color:var(--text-primary)}
+    .btn-danger{display:inline-flex;align-items:center;gap:8px;background:rgba(224,90,103,.14);color:var(--danger);border:1px solid rgba(224,90,103,.3);font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:var(--radius-pill)}
+    .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--text-primary);background:var(--bg-surface);border:1px solid var(--border-subtle);transition:background .18s,transform .15s;flex-shrink:0}
+    .icon-btn:hover{background:var(--bg-surface-hover)}
+    .icon-btn:active{transform:scale(.94)}
+    .icon-btn svg{width:18px;height:18px}
+    .icon-btn-sm{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--text-secondary)}
+    .icon-btn-sm:hover{background:var(--bg-surface-hover);color:var(--text-primary)}
+    .icon-btn-sm svg{width:15px;height:15px}
+    .w-full{width:100%;justify-content:center}
+
+    /* CABEÇALHOS & SEÇÕES ESTILO REFERÊNCIA */
+    .page-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+    .eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-secondary);font-weight:600;margin-bottom:3px;display:block}
+    .page-title{font-size:clamp(26px,3.6vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:0}
+    .page-subtitle{margin:4px 0 0;color:var(--text-secondary);font-size:13.5px}
+    .section-heading{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}
+    .section-heading h2{font-size:18px;font-weight:700;letter-spacing:-.015em;margin:0;display:flex;align-items:center;gap:8px}
+    .section-heading h2 span.thin{font-weight:400;color:var(--text-secondary)}
+    .see-all-link{font-size:13px;color:var(--text-secondary);font-weight:500;padding:4px 8px;border-radius:8px}
+    .see-all-link:hover{color:var(--text-primary);background:var(--bg-surface)}
+
+    /* BARRA DE PESQUISA PÍLULA + BOTÃO FILTRO (FOTO ESQUERDA) */
+    .search-filter-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+    .search-pill{flex:1;display:flex;align-items:center;gap:10px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);padding:10px 16px}
+    .search-pill:focus-within{border-color:var(--border-strong)}
+    .search-pill svg{width:17px;height:17px;color:var(--text-secondary);flex-shrink:0}
+    .search-pill input{background:none;border:none;outline:none;width:100%;font-size:14px}
+    .search-pill input::placeholder{color:var(--text-secondary)}
+    .filter-circle-btn{width:42px;height:42px;border-radius:50%;background:var(--bg-surface);border:1px solid var(--border-subtle);display:grid;place-items:center;color:var(--text-primary);flex-shrink:0}
+    .filter-circle-btn.active{background:var(--pill-active-bg);color:var(--pill-active-text)}
+    .filter-circle-btn svg{width:18px;height:18px}
+
+    /* BUSCAS RECENTES / TAGS CHIPS (FOTO ESQUERDA) */
+    .recent-chips-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+    .tag-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--radius-pill);background:var(--bg-card);border:1px solid var(--border-strong);font-size:12.5px;color:var(--text-primary)}
+    .tag-chip button{font-size:13px;color:var(--text-secondary);padding:0;line-height:1}
+    .tag-chip button:hover{color:var(--text-primary)}
+
+    /* PÍLULAS HORIZONTAIS ESTILO FOTO DIREITA */
+    .filter-pills-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
+    .filter-pills-row::-webkit-scrollbar{display:none}
+    .filter-pill{white-space:nowrap;padding:8px 16px;border-radius:var(--radius-pill);background:var(--bg-surface);color:var(--text-secondary);font-size:13px;font-weight:500;transition:all .16s}
+    .filter-pill.active{background:var(--pill-active-bg);color:var(--pill-active-text);font-weight:600}
+
+    /* PAINEL DE FILTROS EXPANSÍVEL */
+    .filters-drawer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);margin-bottom:18px}
+    .toolbar-select{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);padding:7px 12px;font-size:12.5px;outline:none}
+    .view-toggle{display:flex;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);padding:3px;margin-left:auto}
+    .view-toggle button{padding:5px 9px;border-radius:var(--radius-pill);color:var(--text-secondary);display:grid;place-items:center}
+    .view-toggle button.active{background:var(--pill-active-bg);color:var(--pill-active-text)}
+    .view-toggle svg{width:15px;height:15px}
+
+    /* HERO LENDO ATUALMENTE */
+    .current-read-hero{background:var(--bg-card);background-image:var(--sunburst);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:24px;display:flex;align-items:center;gap:24px;box-shadow:var(--shadow-card)}
+    .hero-cover{width:116px;aspect-ratio:2/3;border-radius:8px 12px 12px 8px;overflow:hidden;box-shadow:var(--shadow-book);flex-shrink:0;cursor:pointer;border:1px solid var(--border-subtle)}
+    .hero-cover img{width:100%;height:100%;object-fit:cover}
+    .hero-details{flex:1;min-width:0}
+    .hero-book-title{font-family:var(--font-serif);font-size:clamp(22px,3vw,30px);font-weight:700;margin:2px 0;line-height:1.14;cursor:pointer}
+    .hero-book-author{color:var(--text-secondary);font-size:14px;margin-bottom:16px}
+    .progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+    .progress-track{width:100%;height:6px;background:var(--bg-surface-hover);border-radius:var(--radius-pill);overflow:hidden}
+    .progress-fill{height:100%;background:var(--pill-active-bg);border-radius:var(--radius-pill);transition:width .4s var(--ease)}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+    /* KPIs */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+    .kpi-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:16px 18px}
+    .kpi-label{font-size:12px;color:var(--text-secondary);margin-bottom:4px;display:block}
+    .kpi-value{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+    .kpi-sub{font-size:11.5px;color:var(--text-muted);margin-top:3px;display:block}
+
+    /* CARROSSEL HORIZONTAL (TRENDING DA FOTO ESQUERDA) */
+    .books-shelf-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+    .books-shelf-row::-webkit-scrollbar{display:none}
+    .books-shelf-row .book-card{width:136px;flex-shrink:0}
+
+    /* GRADE DE LIVROS */
+    .books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:22px 16px}
+    .book-card{display:flex;flex-direction:column;cursor:pointer}
+    .book-cover-wrap{position:relative;width:100%;aspect-ratio:2/3;border-radius:8px 11px 11px 8px;overflow:hidden;background:var(--bg-surface);box-shadow:var(--shadow-book);transition:transform .24s var(--ease);border:1px solid var(--border-subtle)}
+    .book-cover-wrap::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.1),transparent);pointer-events:none;z-index:2}
+    .book-card:hover .book-cover-wrap{transform:translateY(-4px)}
+    .book-card:active .book-cover-wrap{transform:scale(.97)}
+    .book-cover-wrap img{width:100%;height:100%;object-fit:cover}
+    .book-status-badge{position:absolute;top:7px;right:7px;z-index:3;font-size:10px;font-weight:600;padding:3px 8px;border-radius:var(--radius-pill);background:var(--bg-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border-subtle);color:var(--text-primary)}
+    .book-cover-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.35);z-index:3}
+    .book-cover-progress>div{height:100%;background:var(--gold)}
+    .book-card-info{padding-top:9px}
+    .book-card-title{font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .book-card-author{font-size:12px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .book-card-stars{color:var(--gold);font-size:11.5px;margin-top:3px}
+
+    /* CARDS DE COLEÇÕES ESTILO FOTO DIREITA (3 CAPAS SAINDO POR BAIXO) */
+    .collections-showcase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+    .collection-showcase-card{
+      background:var(--bg-card);
+      background-image:var(--sunburst);
+      border:1px solid var(--border-subtle);
+      border-radius:22px;
+      padding:16px 18px 0;
+      overflow:hidden;
+      cursor:pointer;
+      transition:transform .22s var(--ease),border-color .2s;
+      display:flex;
+      flex-direction:column;
+      box-shadow:var(--shadow-card);
+    }
+    .collection-showcase-card:hover{transform:translateY(-3px);border-color:var(--border-strong)}
+    .collection-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .collection-pill-meta{display:inline-flex;align-items:center;gap:6px;background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);padding:4px 10px;font-size:11.5px;font-weight:500;color:var(--text-primary)}
+    .collection-pill-meta svg{width:13px;height:13px;color:var(--text-secondary)}
+    .collection-card-title{text-align:center;font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+    .collection-card-sub{text-align:center;font-size:12.5px;color:var(--text-secondary);margin:0 0 18px}
+    .collection-covers-fan{display:flex;justify-content:center;align-items:flex-end;gap:8px;height:112px;padding:0 8px}
+    .fan-cover{width:84px;aspect-ratio:2/3;border-radius:7px 7px 0 0;overflow:hidden;box-shadow:0 -4px 16px rgba(0,0,0,.22);border:1px solid var(--border-subtle);background:var(--bg-surface);flex-shrink:0}
+    .fan-cover.center{width:92px;z-index:2;transform:translateY(-6px)}
+    .fan-cover img{width:100%;height:100%;object-fit:cover}
+    .fan-empty{width:84px;height:105px;border-radius:8px 8px 0 0;border:1px dashed var(--border-strong);display:grid;place-items:center;font-size:11px;color:var(--text-muted);background:var(--bg-surface)}
+
+    /* CATEGORIAS COM CAPA E TAG EMBAIXO (FOTO ESQUERDA INFERIOR) */
+    .category-cards-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+    .category-cards-row::-webkit-scrollbar{display:none}
+    .cat-thumb-card{width:108px;flex-shrink:0;cursor:pointer;text-align:center}
+    .cat-thumb-box{width:100%;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--bg-surface);border:1px solid var(--border-subtle);box-shadow:var(--shadow-book);margin-bottom:7px}
+    .cat-thumb-box img{width:100%;height:100%;object-fit:cover}
+    .cat-thumb-label{font-size:12px;font-weight:500;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* LISTA & CARDS */
+    .books-list{display:flex;flex-direction:column;gap:10px}
+    .book-list-row{display:flex;align-items:center;gap:14px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px 15px;cursor:pointer}
+    .book-list-row:hover{background:var(--bg-surface)}
+    .book-list-thumb{width:46px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--bg-surface)}
+    .book-list-thumb img{width:100%;height:100%;object-fit:cover}
+    .book-list-main{flex:1;min-width:0}
+    .book-list-title{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .book-list-meta{font-size:12.5px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+    .book-list-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+    .reading-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+    .reading-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:16px;display:flex;gap:15px;align-items:stretch}
+    .reading-card-cover{width:80px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;flex-shrink:0;cursor:pointer;box-shadow:var(--shadow-book)}
+    .reading-card-cover img{width:100%;height:100%;object-fit:cover}
+    .reading-card-body{flex:1;min-width:0;display:flex;flex-direction:column}
+    .reading-card-title{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.15;cursor:pointer}
+    .reading-card-author{font-size:12.5px;color:var(--text-secondary);margin:3px 0 10px}
+    .reading-card-footer{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+    .history-list{display:flex;flex-direction:column;gap:8px}
+    .history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:11px 15px}
+    .history-item-main{min-width:0}
+    .history-item-title{font-weight:600;font-size:14px;cursor:pointer}
+    .history-item-sub{font-size:12px;color:var(--text-secondary)}
+    .history-item-date{font-size:11.5px;color:var(--text-muted);white-space:nowrap}
+
+    /* PERFIL DO LIVRO */
+    .profile-back-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+    .profile-hero{display:grid;grid-template-columns:210px 1fr;gap:30px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:26px;box-shadow:var(--shadow-card)}
+    .profile-cover-box{width:100%;aspect-ratio:2/3;border-radius:8px 13px 13px 8px;overflow:hidden;box-shadow:var(--shadow-book);background:var(--bg-surface)}
+    .profile-cover-box img{width:100%;height:100%;object-fit:cover}
+    .profile-title{font-family:var(--font-serif);font-size:clamp(26px,3.5vw,36px);font-weight:700;line-height:1.12;margin:0}
+    .profile-author{font-size:16px;color:var(--text-secondary);margin:6px 0 16px}
+    .profile-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;padding:14px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);margin-bottom:16px}
+    .spec-item span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)}
+    .spec-item strong{font-size:13.5px;font-weight:500}
+    .profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .profile-grid-sections{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+    .panel-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:20px}
+    .panel-card h3{font-size:17px;font-weight:700;margin:0 0 12px}
+    .star-rating{display:inline-flex;gap:5px}
+    .star-btn{font-size:23px;color:var(--text-muted);transition:transform .15s,color .15s;padding:2px}
+    .star-btn.active,.star-btn:hover{color:var(--gold);transform:scale(1.1)}
+    .notes-list{display:flex;flex-direction:column;gap:9px;margin-top:14px;max-height:280px;overflow-y:auto}
+    .note-item{background:var(--bg-surface);border-left:3px solid var(--gold);border-radius:10px;padding:10px 13px}
+    .note-item-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-muted);margin-bottom:4px}
+    .note-item-text{font-size:13.5px;white-space:pre-wrap}
+
+    /* ESTATÍSTICAS */
+    .stats-charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin-top:18px}
+    .chart-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:20px}
+    .chart-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .chart-card-header h3{font-size:16.5px;font-weight:700;margin:0}
+    .chart-svg-wrap{width:100%;overflow-x:auto}
+    .genre-bars{display:flex;flex-direction:column;gap:10px}
+    .genre-bar-row{display:grid;grid-template-columns:120px 1fr 38px;align-items:center;gap:10px;font-size:13px}
+    .genre-bar-label{color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .empty-state{background:var(--bg-card);border:1px dashed var(--border-strong);border-radius:var(--radius-lg);padding:42px 22px;text-align:center}
+    .empty-state h3{font-size:20px;font-weight:700;margin:0 0 8px}
+    .empty-state p{color:var(--text-secondary);max-width:410px;margin:0 auto 18px;font-size:14px}
+
+    /* MODAIS */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+    .modal-backdrop.open{display:flex;animation:fadeIn .2s ease}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal-card{width:100%;max-width:540px;max-height:92dvh;background:var(--bg-modal);border:1px solid var(--border-strong);border-radius:var(--radius-lg);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,.4)}
+    .modal-card.modal-lg{max-width:750px}
+    .modal-card.modal-sm{max-width:410px}
+    .modal-header{padding:18px 22px 14px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .modal-header h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0}
+    .modal-subtitle{margin:3px 0 0;font-size:13px;color:var(--text-secondary)}
+    .modal-body{padding:18px 22px;overflow-y:auto}
+    .modal-footer{padding-top:14px;margin-top:14px;border-top:1px solid var(--border-subtle);display:flex;justify-content:flex-end;gap:10px}
+
+    .dropzone{border:1.5px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--bg-surface);padding:34px 18px;text-align:center}
+    .dropzone.drag-over{border-color:var(--text-primary);background:var(--bg-surface-hover)}
+    .dropzone-icon svg{width:40px;height:40px;color:var(--text-primary);margin:0 auto 10px}
+    .dropzone-title{font-weight:600;margin:0 0 4px}
+    .dropzone-hint{font-size:13px;color:var(--text-secondary);margin:0 0 16px}
+    .dropzone-loading{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:14px}
+    .spinner{width:26px;height:26px;border:2.5px solid var(--border-strong);border-top-color:var(--text-primary);border-radius:50%;animation:spin .75s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .form-layout{display:grid;grid-template-columns:145px 1fr;gap:20px}
+    .cover-preview-box{width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--bg-surface);border:1px solid var(--border-subtle);display:grid;place-items:center;color:var(--text-muted);margin-bottom:8px;cursor:pointer}
+    .cover-preview-box img{width:100%;height:100%;object-fit:cover}
+    .meta-hint{font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:8px}
+    .field-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+    .field-group label{font-size:12px;font-weight:500;color:var(--text-secondary)}
+    .field-group input,.field-group select,.field-group textarea{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:11px;padding:10px 12px;font-size:13.5px;outline:none}
+    .field-group input:focus,.field-group select:focus,.field-group textarea:focus{border-color:var(--border-strong)}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field-row.three{grid-template-columns:1.2fr .8fr 1fr}
+    .pill-selector{display:flex;flex-wrap:wrap;gap:7px}
+    .pill-option{font-size:12.5px;padding:5px 12px;border-radius:var(--radius-pill);border:1px solid var(--border-strong);color:var(--text-secondary);background:var(--bg-surface)}
+    .pill-option.selected{background:var(--pill-active-bg);border-color:var(--pill-active-bg);color:var(--pill-active-text);font-weight:600}
+    .inline-form{display:flex;gap:10px;margin-bottom:14px}
+    .inline-form input{flex:1;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);padding:9px 14px;outline:none}
+    .collections-manage-list{display:flex;flex-direction:column;gap:8px}
+    .collection-manage-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-surface);border-radius:12px}
+    .divider{height:1px;background:var(--border-subtle);margin:16px 0}
+    .muted-text{color:var(--text-secondary);font-size:13px}
+    .backup-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+    .storage-info{font-size:12px;color:var(--text-muted)}
+
+    /* BOTÃO FLUTUANTE + (IGUAL DA FOTO DIREITA) */
+    .fab-add{display:none}
+
+    /* LEITOR DE PDF */
+    .pdf-reader{position:fixed;inset:0;z-index:400;background:#0b0b0e;display:none;flex-direction:column;height:100dvh;width:100vw;overflow:hidden}
+    .pdf-reader.open{display:flex}
+    .pdf-reader[data-theme="light"]{background:#f2f2f5;--r-bar-bg:rgba(255,255,255,.9);--r-bar-text:#111114;--r-bar-border:rgba(0,0,0,.08)}
+    .pdf-reader[data-theme="sepia"]{background:#dfd3bd;--r-bar-bg:rgba(242,232,213,.92);--r-bar-text:#382c1e;--r-bar-border:rgba(80,56,28,.14)}
+    .pdf-reader[data-theme="dark"]{background:#0b0b0e;--r-bar-bg:rgba(20,20,24,.9);--r-bar-text:#f5f5f7;--r-bar-border:rgba(255,255,255,.08)}
+    .reader-topbar,.reader-bottombar{background:var(--r-bar-bg);color:var(--r-bar-text);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-color:var(--r-bar-border);z-index:20;transition:transform .25s var(--ease),opacity .25s}
+    .reader-topbar{border-bottom:1px solid var(--r-bar-border);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .reader-bottombar{border-top:1px solid var(--r-bar-border);padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+    .pdf-reader.chrome-hidden .reader-topbar{transform:translateY(-100%);opacity:0;pointer-events:none;position:absolute;top:0;left:0;right:0}
+    .pdf-reader.chrome-hidden .reader-bottombar{transform:translateY(100%);opacity:0;pointer-events:none;position:absolute;bottom:0;left:0;right:0}
+    .reader-top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .reader-book-meta{display:flex;flex-direction:column;min-width:0}
+    .reader-book-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .reader-book-author{font-size:11.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .reader-top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .reader-icon-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:10px;font-size:13px;color:inherit}
+    .reader-icon-btn:hover{background:rgba(128,128,128,.16)}
+    .reader-icon-btn.bookmarked{color:var(--gold)}
+    .reader-icon-btn.bookmarked svg{fill:var(--gold)}
+    .reader-icon-btn svg{width:18px;height:18px}
+    .reader-theme-group{display:flex;background:rgba(128,128,128,.15);padding:3px;border-radius:var(--radius-pill);gap:2px}
+    .theme-chip{font-size:11.5px;padding:4px 9px;border-radius:var(--radius-pill);opacity:.78;color:inherit}
+    .theme-chip.active{background:var(--pill-active-bg);color:var(--pill-active-text);opacity:1;font-weight:600}
+    .reader-stage{flex:1;position:relative;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:18px 14px;-webkit-overflow-scrolling:touch}
+    .canvas-wrapper{position:relative;margin:auto;box-shadow:0 16px 46px rgba(0,0,0,.4);border-radius:6px;overflow:hidden;background:#fff}
+    #pdf-canvas{display:block;transition:filter .25s ease}
+    .pdf-reader[data-theme="dark"] #pdf-canvas{filter:invert(.9) hue-rotate(180deg) brightness(.95) contrast(.92)}
+    .pdf-reader[data-theme="sepia"] #pdf-canvas{filter:sepia(.36) brightness(.96) contrast(.98)}
+    .reader-page-loader{position:absolute;inset:0;background:rgba(0,0,0,.3);display:grid;place-items:center}
+    .stage-nav-zone{position:fixed;top:72px;bottom:92px;width:12%;max-width:80px;z-index:5;opacity:0}
+    .stage-nav-zone.prev{left:0}
+    .stage-nav-zone.next{right:0}
+    .reader-progress-wrap input[type="range"]{width:100%;accent-color:var(--gold);cursor:pointer}
+    .reader-controls-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+    .page-nav-controls,.zoom-controls{display:flex;align-items:center;gap:4px}
+    .page-jump-wrap{display:flex;align-items:center;gap:5px;font-size:13px}
+    .page-jump-wrap input{width:52px;text-align:center;padding:4px 6px;border-radius:8px;border:1px solid rgba(128,128,128,.28);background:rgba(128,128,128,.12);color:inherit;font-size:13px}
+    .reader-percent-pill{font-size:12px;font-weight:600;padding:4px 11px;border-radius:var(--radius-pill);background:rgba(128,128,128,.18)}
+    .zoom-label-btn{font-size:12px;padding:5px 10px;border-radius:var(--radius-pill);background:rgba(128,128,128,.15);color:inherit}
+    .reader-drawer{position:absolute;top:0;right:0;bottom:0;width:310px;max-width:88vw;background:var(--bg-modal);color:var(--text-primary);border-left:1px solid var(--border-strong);z-index:35;transform:translateX(100%);transition:transform .26s var(--ease);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+    .reader-drawer.open{transform:translateX(0)}
+    .drawer-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border-subtle)}
+    .drawer-tabs{display:flex;gap:4px}
+    .drawer-tab{font-size:12.5px;padding:6px 10px;border-radius:var(--radius-pill);color:var(--text-secondary)}
+    .drawer-tab.active{background:var(--pill-active-bg);color:var(--pill-active-text);font-weight:600}
+    .drawer-body{flex:1;overflow-y:auto;padding:12px}
+    .drawer-item{width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--border-subtle);background:var(--bg-surface);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+    .toast-container{position:fixed;bottom:24px;right:24px;z-index:600;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast{background:var(--pill-active-bg);color:var(--pill-active-text);padding:10px 16px;border-radius:var(--radius-pill);font-size:13.5px;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.3);animation:fadeSlideIn .2s var(--ease)}
+    .bottom-nav{display:none}
+
+    @media (max-width:960px){.sidebar{width:220px}.main-content{padding:24px 20px 48px}.profile-hero{grid-template-columns:168px 1fr;gap:22px}.profile-grid-sections{grid-template-columns:1fr}}
+    @media (max-width:768px){
+      .sidebar{display:none}
+      .mobile-topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border-subtle);position:sticky;top:0;z-index:90}
+      .mobile-brand{display:flex;align-items:center;gap:10px}
+      .mobile-topbar-actions{display:flex;align-items:center;gap:8px}
+      .main-content{padding:18px 16px calc(var(--bottom-nav-h) + 84px + env(safe-area-inset-bottom))}
+      .bottom-nav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:100;background:var(--bg-glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--border-subtle);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+      .bottom-nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text-secondary);font-size:9px;font-weight:500;letter-spacing:-.02em;padding:5px 1px;transition:color .15s}
+      .bottom-nav-item svg{width:20px;height:20px}
+      .bottom-nav-item.active{color:var(--text-primary);font-weight:700}
+      .fab-add{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:var(--pill-active-bg);color:var(--pill-active-text);box-shadow:0 10px 26px rgba(0,0,0,.32);z-index:95;transition:transform .16s}
+      .fab-add:active{transform:scale(.92)}
+      .fab-add svg{width:24px;height:24px}
+      .current-read-hero{flex-direction:column;align-items:flex-start;padding:18px;gap:16px}
+      .hero-cover{width:100px}
+      .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+      .books-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 13px}
+      .collections-showcase-grid{grid-template-columns:1fr}
+      .profile-hero{grid-template-columns:1fr;padding:18px}
+      .profile-cover-box{max-width:165px}
+      .form-layout{grid-template-columns:1fr}
+      .cover-preview-box{max-width:130px;margin:0 auto 8px}
+      .field-row,.field-row.three{grid-template-columns:1fr}
+      .hide-sm{display:none}
+      .stats-charts-grid{grid-template-columns:1fr}
+      .modal-backdrop{align-items:flex-end;padding:0}
+      .modal-card{border-radius:24px 24px 0 0;max-height:90dvh;padding-bottom:env(safe-area-inset-bottom)}
+      .modal-card.modal-sm{margin:auto 16px;border-radius:22px;padding-bottom:0}
+      .toast-container{left:16px;right:16px;bottom:calc(var(--bottom-nav-h) + 76px + env(safe-area-inset-bottom))}
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <div class="brand-left">
+          <div class="brand-mark" aria-hidden="true">F</div>
+          <div class="brand-copy"><span class="brand-title">Fólio</span><span class="brand-sub" id="sidebar-library-name">Biblioteca Particular</span></div>
+        </div>
+        <button class="icon-btn" id="btn-theme-desktop" title="Alternar modo claro/escuro" aria-label="Alternar tema"></button>
+      </div>
+
+      <button class="btn-primary btn-add-main" id="btn-open-import-sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Adicionar livro</span>
+      </button>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg><span>Início</span></button>
+        <button class="nav-item" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Biblioteca</span><span class="nav-badge" id="badge-total">0</span></button>
+        <button class="nav-item" data-view="reading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Lendo</span><span class="nav-badge" id="badge-reading">0</span></button>
+        <button class="nav-item" data-view="finished"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Lidos</span><span class="nav-badge" id="badge-finished">0</span></button>
+        <button class="nav-item" data-view="want"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Quero ler</span><span class="nav-badge" id="badge-want">0</span></button>
+        <button class="nav-item" data-view="wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Wishlist</span><span class="nav-badge" id="badge-wishlist">0</span></button>
+        <button class="nav-item" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Estatísticas</span></button>
+      </nav>
+
+      <div class="sidebar-section-header">
+        <span>Coleções</span>
+        <button class="icon-btn-sm" id="btn-manage-collections" title="Gerenciar coleções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="sidebar-collections" id="sidebar-collections-list"></div>
+
+      <div class="sidebar-footer">
+        <button class="btn-ghost-sm w-full" style="justify-content:flex-start;" id="btn-open-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Preferências e Backup</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="mobile-topbar">
+        <div class="mobile-brand"><div class="brand-mark sm">F</div><div><span class="brand-title sm">Fólio</span></div></div>
+        <div class="mobile-topbar-actions">
+          <button class="icon-btn" id="btn-theme-mobile" aria-label="Alternar tema"></button>
+          <button class="icon-btn" id="btn-mobile-settings" aria-label="Preferências">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <section class="view active" id="view-home"></section>
+        <section class="view" id="view-library"></section>
+        <section class="view" id="view-reading"></section>
+        <section class="view" id="view-finished"></section>
+        <section class="view" id="view-want"></section>
+        <section class="view" id="view-wishlist"></section>
+        <section class="view" id="view-stats"></section>
+        <section class="view" id="view-profile"></section>
+      </main>
+    </div>
+
+    <button class="fab-add" id="btn-fab-add" aria-label="Adicionar livro PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <nav class="bottom-nav" aria-label="Navegação móvel">
+      <button class="bottom-nav-item active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg><span>Início</span></button>
+      <button class="bottom-nav-item" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Biblioteca</span></button>
+      <button class="bottom-nav-item" data-view="reading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Lendo</span></button>
+      <button class="bottom-nav-item" data-view="finished"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Lidos</span></button>
+      <button class="bottom-nav-item" data-view="want"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Quero ler</span></button>
+      <button class="bottom-nav-item" data-view="wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Wishlist</span></button>
+      <button class="bottom-nav-item" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Dados</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL: IMPORTAR PDF -->
+  <div class="modal-backdrop" id="import-modal" aria-hidden="true">
+    <div class="modal-card modal-lg" role="dialog" aria-labelledby="import-modal-title">
+      <div class="modal-header">
+        <div><h2 id="import-modal-title">Adicionar livro em PDF</h2><p class="modal-subtitle">Seus arquivos ficam salvos de forma privada apenas no seu aparelho.</p></div>
+        <button class="icon-btn" data-close-modal="import-modal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="dropzone" id="pdf-dropzone">
+          <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" hidden />
+          <div class="dropzone-content">
+            <div class="dropzone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></div>
+            <p class="dropzone-title">Selecione um arquivo PDF do seu dispositivo</p>
+            <p class="dropzone-hint">Toque para buscar ou arraste o PDF para cá</p>
+            <button type="button" class="btn-secondary" id="btn-choose-pdf">Escolher arquivo PDF</button>
+          </div>
+          <div class="dropzone-loading hidden" id="import-parsing-state"><div class="spinner"></div><span>Analisando PDF, extraindo metadados e gerando capa...</span></div>
+        </div>
+        <form id="import-form" class="book-form hidden">
+          <div class="form-layout">
+            <div class="cover-upload-col">
+              <div class="cover-preview-box" id="import-cover-preview"><span>Capa</span></div>
+              <input type="file" id="import-cover-input" accept="image/*" hidden />
+              <button type="button" class="btn-ghost-sm w-full" id="btn-import-custom-cover">Alterar capa</button>
+              <p class="meta-hint" id="import-pdf-meta-info"></p>
+            </div>
+            <div class="form-fields-col">
+              <div class="field-group"><label for="imp-title">Título *</label><input type="text" id="imp-title" required /></div>
+              <div class="field-row">
+                <div class="field-group"><label for="imp-author">Autor</label><input type="text" id="imp-author" /></div>
+                <div class="field-group"><label for="imp-genre">Categoria / Gênero</label><input type="text" id="imp-genre" list="genre-suggestions" /></div>
+              </div>
+              <div class="field-row three">
+                <div class="field-group"><label for="imp-publisher">Editora</label><input type="text" id="imp-publisher" /></div>
+                <div class="field-group"><label for="imp-year">Ano</label><input type="number" id="imp-year" min="1" max="2100" /></div>
+                <div class="field-group"><label for="imp-status">Status</label><select id="imp-status"><option value="nao_iniciado">Não iniciado</option><option value="quero_ler">Quero ler</option><option value="lendo">Lendo</option><option value="lido">Lido</option></select></div>
+              </div>
+              <div class="field-group"><label>Coleções</label><div class="pill-selector" id="imp-collections"></div></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn-ghost" data-close-modal="import-modal">Cancelar</button><button type="submit" class="btn-primary" id="btn-save-import">Salvar na Biblioteca</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR LIVRO -->
+  <div class="modal-backdrop" id="edit-modal" aria-hidden="true">
+    <div class="modal-card modal-lg" role="dialog" aria-labelledby="edit-modal-title">
+      <div class="modal-header"><h2 id="edit-modal-title">Editar informações do livro</h2><button class="icon-btn" data-close-modal="edit-modal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <form id="edit-form" class="modal-body book-form">
+        <input type="hidden" id="edit-book-id" />
+        <div class="form-layout">
+          <div class="cover-upload-col">
+            <div class="cover-preview-box" id="edit-cover-preview"></div>
+            <input type="file" id="edit-cover-input" accept="image/*" hidden />
+            <button type="button" class="btn-ghost-sm w-full" id="btn-edit-custom-cover">Escolher imagem</button>
+            <button type="button" class="btn-ghost-sm w-full" id="btn-edit-extract-cover">Usar 1ª pág. do PDF</button>
+          </div>
+          <div class="form-fields-col">
+            <div class="field-group"><label for="edit-title">Título *</label><input type="text" id="edit-title" required /></div>
+            <div class="field-row">
+              <div class="field-group"><label for="edit-author">Autor</label><input type="text" id="edit-author" /></div>
+              <div class="field-group"><label for="edit-genre">Categoria / Gênero</label><input type="text" id="edit-genre" list="genre-suggestions" /></div>
+            </div>
+            <div class="field-row three">
+              <div class="field-group"><label for="edit-publisher">Editora</label><input type="text" id="edit-publisher" /></div>
+              <div class="field-group"><label for="edit-year">Ano</label><input type="number" id="edit-year" min="1" max="2100" /></div>
+              <div class="field-group"><label for="edit-pages">Páginas</label><input type="number" id="edit-pages" min="1" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label for="edit-status">Status</label><select id="edit-status"><option value="nao_iniciado">Não iniciado</option><option value="quero_ler">Quero ler</option><option value="lendo">Lendo</option><option value="lido">Lido</option></select></div>
+              <div class="field-group"><label for="edit-finished-at">Data de conclusão</label><input type="date" id="edit-finished-at" /></div>
+            </div>
+            <div class="field-group"><label>Coleções</label><div class="pill-selector" id="edit-collections"></div></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn-ghost" data-close-modal="edit-modal">Cancelar</button><button type="submit" class="btn-primary">Salvar alterações</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: WISHLIST -->
+  <div class="modal-backdrop" id="wishlist-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="wish-modal-title">
+      <div class="modal-header"><h2 id="wish-modal-title">Adicionar à Wishlist</h2><button class="icon-btn" data-close-modal="wishlist-modal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <form id="wishlist-form" class="modal-body book-form">
+        <input type="hidden" id="wish-id" />
+        <div class="form-layout">
+          <div class="cover-upload-col">
+            <div class="cover-preview-box" id="wish-cover-preview"><span>Foto</span></div>
+            <input type="file" id="wish-cover-input" accept="image/*" hidden />
+            <button type="button" class="btn-secondary btn-sm w-full" id="btn-wish-cover">Escolher foto</button>
+          </div>
+          <div class="form-fields-col">
+            <div class="field-group"><label for="wish-title">Nome do livro *</label><input type="text" id="wish-title" required placeholder="Ex.: Irmãos Karamázov" /></div>
+            <div class="field-group"><label for="wish-author">Autor (opcional)</label><input type="text" id="wish-author" placeholder="Ex.: Fiódor Dostoiévski" /></div>
+            <div class="field-group"><label for="wish-note">Observação (opcional)</label><textarea id="wish-note" rows="2" placeholder="Edição, indicação..."></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content:space-between;">
+          <button type="button" class="btn-danger hidden" id="btn-wish-delete">Remover</button>
+          <div style="display:flex;gap:10px;margin-left:auto;"><button type="button" class="btn-ghost" data-close-modal="wishlist-modal">Cancelar</button><button type="submit" class="btn-primary">Salvar na Wishlist</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COLEÇÕES -->
+  <div class="modal-backdrop" id="collections-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="collections-modal-title">
+      <div class="modal-header"><h2 id="collections-modal-title">Coleções personalizadas</h2><button class="icon-btn" data-close-modal="collections-modal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="modal-body">
+        <form id="new-collection-form" class="inline-form"><input type="text" id="new-collection-name" placeholder="Nova coleção (ex.: Filosofia, Design...)" required /><button type="submit" class="btn-primary">Criar</button></form>
+        <div class="collections-manage-list" id="collections-manage-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PREFERÊNCIAS & BACKUP -->
+  <div class="modal-backdrop" id="settings-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="settings-modal-title">
+      <div class="modal-header"><h2 id="settings-modal-title">Preferências da Biblioteca</h2><button class="icon-btn" data-close-modal="settings-modal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <form id="settings-form" class="modal-body">
+        <div class="field-group">
+          <label for="set-app-theme">Aparência do aplicativo</label>
+          <select id="set-app-theme"><option value="dark">Modo Escuro (Padrão)</option><option value="light">Modo Claro</option></select>
+        </div>
+        <div class="field-group"><label for="set-library-name">Nome da sua biblioteca</label><input type="text" id="set-library-name" placeholder="Ex.: Biblioteca Particular" /></div>
+        <div class="field-group"><label for="set-annual-goal">Meta anual de leitura (livros por ano)</label><input type="number" id="set-annual-goal" min="1" max="365" /></div>
+        <div class="divider"></div>
+        <div>
+          <h3 style="margin:0 0 6px;font-size:16px;">Privacidade e Backup</h3>
+          <p class="muted-text">Todos os seus PDFs, Wishlist, anotações e histórico ficam salvos localmente apenas neste aparelho.</p>
+          <div class="backup-actions">
+            <button type="button" class="btn-secondary btn-sm" id="btn-export-backup">Exportar metadados JSON</button>
+            <input type="file" id="import-backup-input" accept="application/json" hidden />
+            <button type="button" class="btn-ghost btn-sm" id="btn-import-backup">Restaurar backup</button>
+          </div>
+          <p class="storage-info" id="storage-usage-info"></p>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn-ghost" data-close-modal="settings-modal">Fechar</button><button type="submit" class="btn-primary">Salvar preferências</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO -->
+  <div class="modal-backdrop" id="confirm-modal" aria-hidden="true">
+    <div class="modal-card modal-sm" role="alertdialog" aria-labelledby="confirm-title">
+      <div class="modal-header"><h2 id="confirm-title">Confirmar ação</h2></div>
+      <div class="modal-body"><p id="confirm-message"></p></div>
+      <div class="modal-footer"><button type="button" class="btn-ghost" id="confirm-cancel">Cancelar</button><button type="button" class="btn-danger" id="confirm-ok">Confirmar</button></div>
+    </div>
+  </div>
+
+  <!-- LEITOR DE PDF -->
+  <div class="pdf-reader" id="pdf-reader" aria-hidden="true">
+    <header class="reader-topbar" id="reader-topbar">
+      <div class="reader-top-left">
+        <button class="reader-icon-btn" id="reader-close" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg><span class="hide-sm">Fechar</span></button>
+        <div class="reader-book-meta"><span class="reader-book-title" id="reader-book-title"></span><span class="reader-book-author" id="reader-book-author"></span></div>
+      </div>
+      <div class="reader-top-actions">
+        <button class="reader-icon-btn" id="reader-toc-btn" title="Sumário e Marcadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+        <button class="reader-icon-btn" id="reader-bookmark-btn" title="Marcar página atual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+        <div class="reader-theme-group"><button class="theme-chip" data-reader-theme="light">Claro</button><button class="theme-chip" data-reader-theme="sepia">Sépia</button><button class="theme-chip active" data-reader-theme="dark">Escuro</button></div>
+        <button class="reader-icon-btn" id="reader-fullscreen-btn" title="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+      </div>
+    </header>
+    <aside class="reader-drawer" id="reader-drawer">
+      <div class="drawer-header"><div class="drawer-tabs"><button class="drawer-tab active" data-drawer-tab="bookmarks">Marcadores</button><button class="drawer-tab" data-drawer-tab="toc">Sumário</button><button class="drawer-tab" data-drawer-tab="history">Posições</button></div><button class="icon-btn-sm" id="reader-drawer-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="drawer-body" id="reader-drawer-body"></div>
+    </aside>
+    <div class="reader-stage" id="reader-stage">
+      <button class="stage-nav-zone prev" id="reader-prev-zone" aria-label="Anterior"></button>
+      <div class="canvas-wrapper" id="reader-canvas-wrapper"><canvas id="pdf-canvas"></canvas><div class="reader-page-loader hidden" id="reader-page-loader"><div class="spinner"></div></div></div>
+      <button class="stage-nav-zone next" id="reader-next-zone" aria-label="Próxima"></button>
+    </div>
+    <footer class="reader-bottombar" id="reader-bottombar">
+      <div class="reader-progress-wrap"><input type="range" id="reader-page-slider" min="1" max="1" value="1" /></div>
+      <div class="reader-controls-row">
+        <div class="page-nav-controls">
+          <button class="reader-icon-btn" id="reader-prev-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="page-jump-wrap"><span>Pág.</span><input type="number" id="reader-page-input" min="1" value="1" /><span id="reader-total-pages">/ 1</span></div>
+          <button class="reader-icon-btn" id="reader-next-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="reader-percent-pill" id="reader-percent-label">0%</div>
+        <div class="zoom-controls">
+          <button class="reader-icon-btn" id="reader-zoom-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+          <button class="zoom-label-btn" id="reader-zoom-fit">Ajustar</button>
+          <button class="reader-icon-btn" id="reader-zoom-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <datalist id="genre-suggestions">
+    <option value="Filosofia"></option><option value="Literatura clássica"></option><option value="História"></option><option value="Política"></option>
+    <option value="Religião"></option><option value="Ciência"></option><option value="Psicologia"></option><option value="Ficção"></option>
+    <option value="Livros acadêmicos"></option><option value="Biografia"></option><option value="Arte e Estética"></option><option value="Economia"></option>
+  </datalist>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    /* ==================== 1. BANCO LOCAL (INDEXEDDB) ==================== */
+    (function (global) {
+      const DB_NAME = 'FolioLibraryDB', DB_VERSION = 1;
+      const STORES = { BOOKS:'books', PDF_FILES:'pdfFiles', COLLECTIONS:'collections', HISTORY:'readingHistory', SETTINGS:'settings' };
+      let dbInstance = null;
+
+      function openDatabase() {
+        if (dbInstance) return Promise.resolve(dbInstance);
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORES.BOOKS)) { const s = db.createObjectStore(STORES.BOOKS, { keyPath:'id' }); s.createIndex('status','status'); s.createIndex('addedAt','addedAt'); }
+            if (!db.objectStoreNames.contains(STORES.PDF_FILES)) db.createObjectStore(STORES.PDF_FILES, { keyPath:'bookId' });
+            if (!db.objectStoreNames.contains(STORES.COLLECTIONS)) db.createObjectStore(STORES.COLLECTIONS, { keyPath:'id' });
+            if (!db.objectStoreNames.contains(STORES.HISTORY)) { const h = db.createObjectStore(STORES.HISTORY, { keyPath:'id' }); h.createIndex('bookId','bookId'); h.createIndex('timestamp','timestamp'); }
+            if (!db.objectStoreNames.contains(STORES.SETTINGS)) db.createObjectStore(STORES.SETTINGS, { keyPath:'key' });
+          };
+          req.onsuccess = () => { dbInstance = req.result; resolve(dbInstance); };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function withStore(storeName, mode, op) {
+        const db = await openDatabase();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, mode);
+          const req = op(tx.objectStore(storeName));
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      global.FolioDB = {
+        async init() {
+          await openDatabase();
+          if (navigator.storage && navigator.storage.persist) try { await navigator.storage.persist(); } catch (_) {}
+          if (!(await this.getSetting('initialized_v1'))) {
+            for (const name of ['Filosofia','Literatura clássica','História','Ciência','Psicologia','Livros acadêmicos']) {
+              await this.saveCollection({ id: crypto.randomUUID ? crypto.randomUUID() : `col_${Date.now()}_${Math.random()}`, name, createdAt: new Date().toISOString() });
+            }
+            await this.setSetting('libraryName', 'Biblioteca Particular');
+            await this.setSetting('annualGoal', 12);
+            await this.setSetting('readerTheme', 'dark');
+            await this.setSetting('appTheme', 'dark');
+            await this.setSetting('initialized_v1', true);
+          }
+        },
+        getAllBooks: () => withStore(STORES.BOOKS, 'readonly', s => s.getAll()),
+        getBook: (id) => withStore(STORES.BOOKS, 'readonly', s => s.get(id)),
+        saveBook: (book) => withStore(STORES.BOOKS, 'readwrite', s => s.put(book)),
+        async deleteBook(id) {
+          const db = await openDatabase();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction([STORES.BOOKS, STORES.PDF_FILES, STORES.HISTORY], 'readwrite');
+            tx.objectStore(STORES.BOOKS).delete(id);
+            tx.objectStore(STORES.PDF_FILES).delete(id);
+            const cur = tx.objectStore(STORES.HISTORY).index('bookId').openCursor(IDBKeyRange.only(id));
+            cur.onsuccess = (e) => { const c = e.target.result; if (c) { c.delete(); c.continue(); } };
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+        savePdfFile: (bookId, arrayBuffer, fileName, fileSize) => withStore(STORES.PDF_FILES, 'readwrite', s => s.put({ bookId, data: arrayBuffer, fileName, fileSize, updatedAt: new Date().toISOString() })),
+        getPdfFile: (bookId) => withStore(STORES.PDF_FILES, 'readonly', s => s.get(bookId)),
+        getAllCollections: () => withStore(STORES.COLLECTIONS, 'readonly', s => s.getAll()),
+        saveCollection: (c) => withStore(STORES.COLLECTIONS, 'readwrite', s => s.put(c)),
+        deleteCollection: (id) => withStore(STORES.COLLECTIONS, 'readwrite', s => s.delete(id)),
+        getAllHistory: () => withStore(STORES.HISTORY, 'readonly', s => s.getAll()),
+        addHistoryEntry: (entry) => withStore(STORES.HISTORY, 'readwrite', s => s.put(entry)),
+        async getSetting(key, fallback = null) { const r = await withStore(STORES.SETTINGS, 'readonly', s => s.get(key)); return r ? r.value : fallback; },
+        setSetting: (key, value) => withStore(STORES.SETTINGS, 'readwrite', s => s.put({ key, value }))
+      };
+    })(window);
+
+    /* ==================== 2. MOTOR PDF ==================== */
+    (function (global) {
+      const WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      const isFileProtocol = window.location.protocol === 'file:';
+      function ensurePdfJs() {
+        if (!global.pdfjsLib) throw new Error('PDF.js não carregado. Verifique sua internet.');
+        if (!isFileProtocol && !global.pdfjsLib.GlobalWorkerOptions.workerSrc) global.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
+        return global.pdfjsLib;
+      }
+      function cleanTitle(fn) { return fn.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+      function parseYear(d) { const m = d ? String(d).match(/(1[5-9]\d{2}|20\d{2})/) : null; return m ? m[1] : ''; }
+      function generateFallbackCover(title, author) {
+        const c = document.createElement('canvas'); c.width = 400; c.height = 600;
+        const ctx = c.getContext('2d'), g = ctx.createLinearGradient(0,0,400,600);
+        g.addColorStop(0,'#23232b'); g.addColorStop(1,'#111114'); ctx.fillStyle = g; ctx.fillRect(0,0,400,600);
+        ctx.strokeStyle = 'rgba(212,175,114,.35)'; ctx.lineWidth = 2; ctx.strokeRect(24,24,352,552);
+        ctx.fillStyle = '#d4af72'; ctx.font = '600 12px -apple-system,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('FÓLIO · EDIÇÃO PARTICULAR', 200, 74);
+        ctx.fillStyle = '#f5f5f7'; ctx.font = 'bold 30px Georgia,serif';
+        const lines = []; let cur = '';
+        for (const w of (title || 'Sem título').split(' ')) {
+          const t = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(t).width > 300) { if (cur) lines.push(cur); cur = w; } else cur = t;
+        }
+        if (cur) lines.push(cur);
+        const startY = 260 - (lines.slice(0,5).length * 20);
+        lines.slice(0,5).forEach((l, i) => ctx.fillText(l, 200, startY + i * 40));
+        if (author) { ctx.fillStyle = '#9898a3'; ctx.font = 'italic 19px Georgia,serif'; ctx.fillText(author.slice(0,38), 200, 500); }
+        return c.toDataURL('image/jpeg', .85);
+      }
+      async function renderFirstPageAsCover(pdfDoc) {
+        try {
+          const p = await pdfDoc.getPage(1), base = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: 420 / base.width });
+          const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+          await p.render({ canvasContext: ctx, viewport: vp }).promise;
+          return c.toDataURL('image/jpeg', .82);
+        } catch (_) { return null; }
+      }
+      async function compressCustomCoverImage(file) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const ratio = Math.min(1, 480 / img.width), c = document.createElement('canvas');
+              c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL('image/jpeg', .84));
+            };
+            img.onerror = reject; img.src = r.result;
+          };
+          r.onerror = reject; r.readAsDataURL(file);
+        });
+      }
+      async function loadPdfDocument(ab) { return ensurePdfJs().getDocument({ data: ab.slice(0), disableWorker: isFileProtocol }).promise; }
+      async function inspectPdf(ab, filename) {
+        const doc = await loadPdfDocument(ab);
+        let title = cleanTitle(filename), author = '', year = '';
+        try {
+          const m = await doc.getMetadata(), info = m && m.info ? m.info : {};
+          if (info.Title && String(info.Title).trim().length > 1 && !/^untitled$/i.test(info.Title.trim())) title = String(info.Title).trim();
+          if (info.Author && String(info.Author).trim()) author = String(info.Author).trim();
+          year = parseYear(info.CreationDate || info.ModDate);
+        } catch (_) {}
+        const coverDataUrl = (await renderFirstPageAsCover(doc)) || generateFallbackCover(title, author);
+        const totalPages = doc.numPages; await doc.destroy();
+        return { title, author, year, totalPages, coverDataUrl };
+      }
+      async function extractFirstPageCoverFromBuffer(ab, t, a) {
+        const doc = await loadPdfDocument(ab);
+        const cov = (await renderFirstPageAsCover(doc)) || generateFallbackCover(t, a);
+        await doc.destroy(); return cov;
+      }
+      async function extractOutline(pdfDoc) {
+        try {
+          const outline = await pdfDoc.getOutline(); if (!outline || !outline.length) return [];
+          const items = [];
+          async function walk(nodes, depth = 0) {
+            for (const n of nodes) {
+              let pn = null;
+              try {
+                let d = typeof n.dest === 'string' ? await pdfDoc.getDestination(n.dest) : n.dest;
+                if (Array.isArray(d) && d[0]) pn = (await pdfDoc.getPageIndex(d[0])) + 1;
+              } catch (_) {}
+              items.push({ title: n.title || 'Seção', pageNumber: pn, depth });
+              if (n.items && n.items.length && depth < 2) await walk(n.items, depth + 1);
+            }
+          }
+          await walk(outline); return items;
+        } catch (_) { return []; }
+      }
+      global.PdfEngine = { inspectPdf, loadPdfDocument, extractOutline, compressCustomCoverImage, generateFallbackCover, extractFirstPageCoverFromBuffer };
+    })(window);
+
+    /* ==================== 3. GRÁFICOS SVG ==================== */
+    (function (global) {
+      const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+      function renderMonthlyBooksChart(el, books, year) {
+        const counts = new Array(12).fill(0);
+        books.forEach(b => { if (b.status === 'lido' && b.finishedAt) { const d = new Date(b.finishedAt + 'T12:00:00'); if (!isNaN(d) && d.getFullYear() === year) counts[d.getMonth()]++; } });
+        const max = Math.max(3, ...counts), w = 520, h = 210, pL = 28, pR = 14, pT = 22, pB = 30, cW = w - pL - pR, cH = h - pT - pB, gap = cW / 12, bW = Math.min(24, gap * .56);
+        const bars = counts.map((v, i) => {
+          const bh = (v / max) * cH, x = pL + i * gap + (gap - bW) / 2, y = pT + cH - bh, lx = pL + i * gap + gap / 2;
+          return `<g><rect x="${x.toFixed(1)}" y="${pT}" width="${bW}" height="${cH}" rx="6" fill="rgba(128,128,128,.08)"></rect>${v > 0 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bW}" height="${Math.max(6,bh).toFixed(1)}" rx="6" fill="#d4af72"></rect><text x="${lx.toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle" fill="#d4af72" font-size="10.5" font-weight="600">${v}</text>` : ''}<text x="${lx.toFixed(1)}" y="${h-8}" text-anchor="middle" fill="#888894" font-size="10.5">${MONTHS[i]}</text></g>`;
+        }).join('');
+        el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="210"><line x1="${pL}" y1="${pT+cH}" x2="${w-pR}" y2="${pT+cH}" stroke="rgba(128,128,128,.2)"/>${bars}</svg>`;
+      }
+      function renderPagesEvolutionChart(el, hist, year) {
+        const pages = new Array(12).fill(0);
+        hist.forEach(h => { const d = new Date(h.timestamp); if (!isNaN(d) && d.getFullYear() === year) pages[d.getMonth()] += Number(h.pagesDelta || 0); });
+        const max = Math.max(50, ...pages), w = 520, h = 210, pL = 38, pR = 16, pT = 22, pB = 30, cW = w - pL - pR, cH = h - pT - pB, step = cW / 11;
+        const pts = pages.map((v, i) => ({ x: pL + i * step, y: pT + cH - (v / max) * cH, v, l: MONTHS[i] }));
+        const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const area = `${line} L ${pts[11].x.toFixed(1)} ${(pT+cH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(pT+cH).toFixed(1)} Z`;
+        const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.v>0?4:2.5}" fill="${p.v>0?'#d4af72':'#888894'}" />${p.v>0?`<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" fill="#d4af72" font-size="9.5">${p.v}</text>`:''}<text x="${p.x.toFixed(1)}" y="${h-8}" text-anchor="middle" fill="#888894" font-size="10.5">${p.l}</text>`).join('');
+        el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="210"><defs><linearGradient id="aG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(212,175,114,.32)"/><stop offset="100%" stop-color="rgba(212,175,114,0)"/></linearGradient></defs><line x1="${pL}" y1="${pT+cH}" x2="${w-pR}" y2="${pT+cH}" stroke="rgba(128,128,128,.2)"/><text x="4" y="${pT+6}" fill="#888894" font-size="10">${max}</text><text x="4" y="${pT+cH}" fill="#888894" font-size="10">0</text><path d="${area}" fill="url(#aG)"/><path d="${line}" fill="none" stroke="#d4af72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
+      }
+      global.FolioCharts = { renderMonthlyBooksChart, renderPagesEvolutionChart };
+    })(window);
+
+    /* ==================== 4. CONTROLADOR PRINCIPAL ==================== */
+    (function () {
+      const STATUS_LABELS = { nao_iniciado:'Não iniciado', quero_ler:'Quero ler', lendo:'Lendo', lido:'Lido' };
+      const state = {
+        books:[], collections:[], history:[], wishlist:[], recentSearches:[],
+        libraryName:'Biblioteca Particular', annualGoal:12, readerTheme:'dark', appTheme:'dark',
+        currentView:'home', previousView:'home', selectedBookId:null,
+        libSearch:'', libStatus:'all', libGenre:'all', libCollection:'all', libSort:'added_desc', libDisplay:'grid', showLibFilters:false,
+        statsYear:new Date().getFullYear(), pendingImport:null, editCustomCover:null, pendingWishCover:null,
+        reader:{ isOpen:false, bookId:null, pdfDoc:null, currentPage:1, totalPages:1, scale:1, fitMode:'width', renderTask:null, outline:[], sessionStartPage:1, sessionMaxPage:1, positionHistory:[], drawerTab:'bookmarks' }
+      };
+
+      const uid = () => crypto.randomUUID ? crypto.randomUUID() : `id_${Date.now()}_${Math.random().toString(36).slice(2,9)}`;
+      const esc = (s) => s == null ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const fmtDate = (iso) => { if (!iso) return '—'; const d = iso.length===10 ? new Date(iso+'T12:00:00') : new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}); };
+      const fmtDT = (iso) => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); };
+      const greeting = () => { const h = new Date().getHours(); return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'; };
+      const calcProg = (b) => !b||!b.totalPages ? 0 : b.status==='lido' ? 100 : Math.max(0,Math.min(100,Math.round(((b.currentPage||0)/b.totalPages)*100)));
+      const starsTxt = (r) => Number(r) ? '★'.repeat(Number(r))+'☆'.repeat(5-Number(r)) : '';
+
+      function toast(msg) {
+        const c = document.getElementById('toast-container'), el = document.createElement('div');
+        el.className = 'toast'; el.textContent = msg; c.appendChild(el);
+        setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .25s'; setTimeout(() => el.remove(), 260); }, 3000);
+      }
+
+      function confirmDialog(title, msg) {
+        return new Promise((resolve) => {
+          document.getElementById('confirm-title').textContent = title;
+          document.getElementById('confirm-message').textContent = msg;
+          openModal('confirm-modal');
+          const ok = document.getElementById('confirm-ok'), ca = document.getElementById('confirm-cancel');
+          const done = (r) => { ok.removeEventListener('click', onOk); ca.removeEventListener('click', onCa); closeModal('confirm-modal'); resolve(r); };
+          const onOk = () => done(true), onCa = () => done(false);
+          ok.addEventListener('click', onOk); ca.addEventListener('click', onCa);
+        });
+      }
+
+      function openModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('open'); el.setAttribute('aria-hidden','false'); } }
+      function closeModal(id) { const el = document.getElementById(id); if (el) { el.classList.remove('open'); el.setAttribute('aria-hidden','true'); } }
+
+      function applyAppTheme(theme) {
+        state.appTheme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-app-theme', state.appTheme);
+        document.getElementById('meta-theme-color').setAttribute('content', state.appTheme === 'light' ? '#ffffff' : '#0b0b0e');
+        const sunSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+        const moonSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        const icon = state.appTheme === 'dark' ? sunSvg : moonSvg;
+        document.getElementById('btn-theme-desktop').innerHTML = icon;
+        document.getElementById('btn-theme-mobile').innerHTML = icon;
+      }
+
+      async function toggleAppTheme() {
+        const next = state.appTheme === 'dark' ? 'light' : 'dark';
+        applyAppTheme(next);
+        await FolioDB.setSetting('appTheme', next);
+      }
+
+      async function reloadData() {
+        const [books, cols, hist, wish, recentS, libName, goal, rTheme, aTheme] = await Promise.all([
+          FolioDB.getAllBooks(), FolioDB.getAllCollections(), FolioDB.getAllHistory(),
+          FolioDB.getSetting('wishlistBooks', []), FolioDB.getSetting('recentSearches', []),
+          FolioDB.getSetting('libraryName', 'Biblioteca Particular'),
+          FolioDB.getSetting('annualGoal', 12), FolioDB.getSetting('readerTheme', 'dark'), FolioDB.getSetting('appTheme', 'dark')
+        ]);
+        state.books = books.sort((a,b) => new Date(b.addedAt) - new Date(a.addedAt));
+        state.collections = cols.sort((a,b) => a.name.localeCompare(b.name,'pt-BR'));
+        state.history = hist.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+        state.wishlist = (wish || []).sort((a,b) => new Date(b.addedAt) - new Date(a.addedAt));
+        state.recentSearches = recentS || [];
+        state.libraryName = libName; state.annualGoal = Number(goal || 12); state.readerTheme = rTheme || 'dark';
+        applyAppTheme(aTheme || 'dark');
+        updateGlobalChrome();
+      }
+
+      function updateGlobalChrome() {
+        document.getElementById('sidebar-library-name').textContent = state.libraryName;
+        document.getElementById('badge-total').textContent = state.books.length;
+        document.getElementById('badge-reading').textContent = state.books.filter(b => b.status==='lendo').length;
+        document.getElementById('badge-finished').textContent = state.books.filter(b => b.status==='lido').length;
+        document.getElementById('badge-want').textContent = state.books.filter(b => b.status==='quero_ler').length;
+        document.getElementById('badge-wishlist').textContent = state.wishlist.length;
+
+        const colList = document.getElementById('sidebar-collections-list');
+        colList.innerHTML = state.collections.map(col => {
+          const count = state.books.filter(b => (b.collectionIds||[]).includes(col.id)).length;
+          return `<button class="collection-link" data-open-collection="${col.id}"><span class="collection-link-left"><span class="collection-link-dot"></span><span>${esc(col.name)}</span></span><span class="nav-badge">${count}</span></button>`;
+        }).join('');
+        colList.querySelectorAll('[data-open-collection]').forEach(btn => btn.addEventListener('click', () => { state.libCollection = btn.dataset.openCollection; state.libStatus = 'all'; navigate('library'); }));
+      }
+
+      function navigate(viewName, bookId = null) {
+        if (viewName !== 'profile') state.previousView = viewName;
+        state.currentView = viewName; if (bookId) state.selectedBookId = bookId;
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${viewName}`)?.classList.add('active');
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === (viewName==='profile'?state.previousView:viewName)));
+        renderCurrentView(); window.scrollTo({ top:0, behavior:'smooth' });
+      }
+
+      function renderCurrentView() {
+        switch (state.currentView) {
+          case 'home': renderHomeView(); break;
+          case 'library': renderLibraryView(); break;
+          case 'reading': renderReadingView(); break;
+          case 'finished': renderFinishedView(); break;
+          case 'want': renderWantView(); break;
+          case 'wishlist': renderWishlistView(); break;
+          case 'stats': renderStatsView(); break;
+          case 'profile': renderProfileView(); break;
+        }
+      }
+
+      function bookCardHtml(b) {
+        const pct = calcProg(b), cov = b.coverDataUrl || PdfEngine.generateFallbackCover(b.title, b.author);
+        return `<article class="book-card" data-open-book="${b.id}"><div class="book-cover-wrap"><img src="${cov}" alt="${esc(b.title)}" loading="lazy"/><span class="book-status-badge ${b.status}">${STATUS_LABELS[b.status]||'Livro'}</span>${pct>0&&b.status!=='lido'?`<div class="book-cover-progress"><div style="width:${pct}%"></div></div>`:''}</div><div class="book-card-info"><div class="book-card-title">${esc(b.title)}</div><div class="book-card-author">${esc(b.author||'Autor desconhecido')}</div>${b.rating?`<div class="book-card-stars">${starsTxt(b.rating)}</div>`:''}</div></article>`;
+      }
+
+      function bindBookClicks(el) {
+        el.querySelectorAll('[data-open-book]').forEach(n => n.addEventListener('click', () => navigate('profile', n.dataset.openBook)));
+        el.querySelectorAll('[data-read-book]').forEach(n => n.addEventListener('click', e => { e.stopPropagation(); openPdfReader(n.dataset.readBook); }));
+      }
+
+      /* ==================== VIEW: INÍCIO ==================== */
+      function renderHomeView() {
+        const el = document.getElementById('view-home'), total = state.books.length, finished = state.books.filter(b => b.status==='lido').length;
+        const readingList = state.books.filter(b => b.status==='lendo').sort((a,b) => new Date(b.lastReadAt||b.addedAt) - new Date(a.lastReadAt||a.addedAt));
+        const unstarted = state.books.filter(b => b.status==='nao_iniciado'||b.status==='quero_ler').length;
+        const cur = readingList[0] || null, recent = state.books.slice(0,8), hist = state.history.slice(0,5);
+
+        // Agrupar categorias para os cards visuais estilo foto esquerda
+        const genreMap = new Map();
+        state.books.forEach(b => { if (b.genre && !genreMap.has(b.genre)) genreMap.set(b.genre, b); });
+        const categories = Array.from(genreMap.entries()).slice(0, 8);
+
+        el.innerHTML = `
+          <div class="page-header">
+            <div><span class="eyebrow">${esc(state.libraryName)}</span><h1 class="page-title">${greeting()}</h1><p class="page-subtitle">Sua biblioteca digital particular.</p></div>
+            <button class="btn-primary hide-sm" id="home-add-book-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Importar PDF</span></button>
+          </div>
+          ${cur ? `
+            <div class="current-read-hero">
+              <div class="hero-cover" data-open-book="${cur.id}"><img src="${cur.coverDataUrl||PdfEngine.generateFallbackCover(cur.title,cur.author)}" alt="${esc(cur.title)}"/></div>
+              <div class="hero-details">
+                <span class="eyebrow">Lendo atualmente</span>
+                <h2 class="hero-book-title" data-open-book="${cur.id}">${esc(cur.title)}</h2>
+                <div class="hero-book-author">${esc(cur.author||'Autor desconhecido')}</div>
+                <div class="progress-meta"><span>Página ${cur.currentPage||1} de ${cur.totalPages||'?'}</span><span>${calcProg(cur)}%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${calcProg(cur)}%"></div></div>
+                <div class="hero-actions"><button class="btn-primary" data-read-book="${cur.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Continuar lendo</span></button><button class="btn-secondary" data-open-book="${cur.id}">Perfil do livro</button></div>
+              </div>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>${total===0 ? 'Sua biblioteca está pronta' : 'Nenhuma leitura em andamento'}</h3>
+              <p>${total===0 ? 'Importe seus livros em PDF para organizar coleções, capas e ler sem distrações.' : 'Escolha qualquer livro da biblioteca para continuar sua leitura.'}</p>
+              <button class="btn-primary" id="empty-hero-cta">${total===0 ? 'Adicionar primeiro livro PDF' : 'Ir para Biblioteca'}</button>
+            </div>
+          `}
+          <div class="kpi-grid">
+            <div class="kpi-card"><span class="kpi-label">Total de livros</span><span class="kpi-value">${total}</span><span class="kpi-sub">na estante</span></div>
+            <div class="kpi-card"><span class="kpi-label">Livros lidos</span><span class="kpi-value">${finished}</span><span class="kpi-sub">concluídos</span></div>
+            <div class="kpi-card"><span class="kpi-label">Em andamento</span><span class="kpi-value">${readingList.length}</span><span class="kpi-sub">lendo agora</span></div>
+            <div class="kpi-card"><span class="kpi-label">Não iniciados</span><span class="kpi-value">${unstarted}</span><span class="kpi-sub">na fila</span></div>
+          </div>
+          ${recent.length ? `<div class="section-heading"><h2>Últimos <span class="thin">adicionados</span></h2><button class="see-all-link" id="home-see-library">Ver todos</button></div><div class="books-shelf-row">${recent.map(bookCardHtml).join('')}</div>` : ''}
+          ${categories.length ? `<div class="section-heading"><h2>Explorar <span class="thin">por Categorias</span></h2><button class="see-all-link" id="home-see-cats">Ver todas</button></div><div class="category-cards-row">${categories.map(([g, sample]) => `<div class="cat-thumb-card" data-open-genre="${esc(g)}"><div class="cat-thumb-box"><img src="${sample.coverDataUrl||PdfEngine.generateFallbackCover(sample.title,sample.author)}" alt="${esc(g)}"/></div><div class="cat-thumb-label">${esc(g)}</div></div>`).join('')}</div>` : ''}
+          <div class="section-heading"><h2>Histórico <span class="thin">de leitura recente</span></h2></div>
+          ${hist.length ? `<div class="history-list">${hist.map(h => { const b = state.books.find(x=>x.id===h.bookId); return `<div class="history-item"><div class="history-item-main"><div class="history-item-title" data-open-book="${h.bookId}">${esc(b?b.title:h.bookTitle)}</div><div class="history-item-sub">Pág. ${h.fromPage} → ${h.toPage} ${h.pagesDelta>0?`(+${h.pagesDelta} pág.)`:''}</div></div><div style="display:flex;align-items:center;gap:10px;"><span class="history-item-date">${fmtDT(h.timestamp)}</span>${b?`<button class="btn-ghost-sm" data-read-book="${b.id}">Ler</button>`:''}</div></div>`; }).join('')}</div>` : `<p class="muted-text">Suas sessões de leitura aparecerão aqui automaticamente.</p>`}`;
+
+        el.querySelector('#home-add-book-btn')?.addEventListener('click', openImportModal);
+        el.querySelector('#home-see-library')?.addEventListener('click', () => navigate('library'));
+        el.querySelector('#home-see-cats')?.addEventListener('click', () => { state.showLibFilters = true; navigate('library'); });
+        el.querySelector('#empty-hero-cta')?.addEventListener('click', () => total===0 ? openImportModal() : navigate('library'));
+        el.querySelectorAll('[data-open-genre]').forEach(c => c.addEventListener('click', () => { state.libGenre = c.dataset.openGenre; state.libStatus = 'all'; state.libCollection = 'all'; navigate('library'); }));
+        bindBookClicks(el);
+      }
+
+      /* ==================== VIEW: BIBLIOTECA (COM BUSCAS RECENTES & CARDS DE COLEÇÃO DA FOTO) ==================== */
+      async function pushRecentSearch(term) {
+        const clean = term.trim(); if (!clean) return;
+        const list = [clean, ...state.recentSearches.filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+        state.recentSearches = list;
+        await FolioDB.setSetting('recentSearches', list);
+      }
+
+      function renderLibraryView() {
+        const el = document.getElementById('view-library'), genres = Array.from(new Set(state.books.map(b=>b.genre).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'pt-BR')), q = state.libSearch.trim().toLowerCase();
+        const isCollectionsTab = state.libStatus === '__collections__';
+
+        let filtered = state.books.filter(b => {
+          if (!isCollectionsTab && state.libStatus!=='all' && b.status!==state.libStatus) return false;
+          if (state.libGenre!=='all' && (b.genre||'')!==state.libGenre) return false;
+          if (state.libCollection!=='all' && !(b.collectionIds||[]).includes(state.libCollection)) return false;
+          if (q && !`${b.title} ${b.author} ${b.publisher} ${b.genre}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        filtered.sort((a,b) => state.libSort==='title_asc'?(a.title||'').localeCompare(b.title||'','pt-BR'):state.libSort==='title_desc'?(b.title||'').localeCompare(a.title||'','pt-BR'):state.libSort==='author_asc'?(a.author||'zzz').localeCompare(b.author||'zzz','pt-BR'):state.libSort==='added_asc'?new Date(a.addedAt)-new Date(b.addedAt):new Date(b.addedAt)-new Date(a.addedAt));
+        const activeCol = state.collections.find(c => c.id === state.libCollection);
+
+        el.innerHTML = `
+          <div class="page-header">
+            <div><span class="eyebrow">Acervo</span><h1 class="page-title">${activeCol?esc(activeCol.name):'Biblioteca'}</h1><p class="page-subtitle">${isCollectionsTab ? `${state.collections.length} coleções` : `${filtered.length} ${filtered.length===1?'livro exibido':'livros exibidos'}`}</p></div>
+            <div style="display:flex;gap:8px;"><button class="btn-secondary btn-sm" id="lib-collections-btn">Gerenciar coleções</button><button class="btn-primary btn-sm hide-sm" id="lib-add-btn">+ Adicionar livro</button></div>
+          </div>
+
+          <div class="search-filter-row">
+            <div class="search-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="lib-search-input" placeholder="Pesquisar livros, autores, gêneros..." value="${esc(state.libSearch)}"/>
+            </div>
+            <button type="button" class="filter-circle-btn ${state.showLibFilters?'active':''}" id="btn-toggle-filters" title="Filtros e ordenação">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            </button>
+          </div>
+
+          ${state.recentSearches.length ? `
+            <div class="section-heading" style="margin:0 0 8px;"><span style="font-size:13px;font-weight:600;">Buscas recentes</span><button class="see-all-link" id="btn-clear-recent-searches" style="font-size:12px;">Limpar</button></div>
+            <div class="recent-chips-wrap">
+              ${state.recentSearches.map((term, i) => `<span class="tag-chip"><span data-use-search="${esc(term)}" style="cursor:pointer;">${esc(term)}</span><button type="button" data-del-search="${i}" aria-label="Remover">×</button></span>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="filter-pills-row">
+            <button type="button" class="filter-pill ${state.libStatus==='all'&&state.libCollection==='all'?'active':''}" data-pill-status="all">Todos</button>
+            <button type="button" class="filter-pill ${state.libStatus==='__collections__'?'active':''}" data-pill-status="__collections__">Coleções</button>
+            <button type="button" class="filter-pill ${state.libStatus==='lendo'?'active':''}" data-pill-status="lendo">Lendo</button>
+            <button type="button" class="filter-pill ${state.libStatus==='lido'?'active':''}" data-pill-status="lido">Lidos</button>
+            <button type="button" class="filter-pill ${state.libStatus==='quero_ler'?'active':''}" data-pill-status="quero_ler">Quero ler</button>
+            <button type="button" class="filter-pill ${state.libStatus==='nao_iniciado'?'active':''}" data-pill-status="nao_iniciado">Não iniciados</button>
+          </div>
+
+          ${state.showLibFilters ? `
+            <div class="filters-drawer">
+              <select class="toolbar-select" id="lib-filter-genre"><option value="all">Todas categorias</option>${genres.map(g=>`<option value="${esc(g)}" ${state.libGenre===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
+              <select class="toolbar-select" id="lib-filter-collection"><option value="all">Todas coleções</option>${state.collections.map(c=>`<option value="${c.id}" ${state.libCollection===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+              <select class="toolbar-select" id="lib-sort-select"><option value="added_desc" ${state.libSort==='added_desc'?'selected':''}>Mais recentes</option><option value="added_asc" ${state.libSort==='added_asc'?'selected':''}>Mais antigos</option><option value="title_asc" ${state.libSort==='title_asc'?'selected':''}>Título (A–Z)</option><option value="title_desc" ${state.libSort==='title_desc'?'selected':''}>Título (Z–A)</option><option value="author_asc" ${state.libSort==='author_asc'?'selected':''}>Autor (A–Z)</option></select>
+              <div class="view-toggle"><button type="button" class="${state.libDisplay==='grid'?'active':''}" data-display="grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button><button type="button" class="${state.libDisplay==='list'?'active':''}" data-display="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button></div>
+            </div>
+          ` : ''}
+
+          ${isCollectionsTab ? `
+            <div class="collections-showcase-grid">
+              ${state.collections.map(col => {
+                const colBooks = state.books.filter(b => (b.collectionIds||[]).includes(col.id));
+                const c0 = colBooks[0], c1 = colBooks[1], c2 = colBooks[2];
+                return `
+                  <article class="collection-showcase-card" data-open-col-card="${col.id}">
+                    <div class="collection-card-top">
+                      <span class="collection-pill-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg> Coleção</span>
+                      <span class="collection-pill-meta">${colBooks.length} ${colBooks.length===1?'livro':'livros'}</span>
+                    </div>
+                    <h3 class="collection-card-title">${esc(col.name)}</h3>
+                    <p class="collection-card-sub">${colBooks.length ? 'Toque para explorar esta estante' : 'Nenhum livro vinculado ainda'}</p>
+                    <div class="collection-covers-fan">
+                      ${c1 ? `<div class="fan-cover"><img src="${c1.coverDataUrl||PdfEngine.generateFallbackCover(c1.title,c1.author)}" alt=""/></div>` : `<div class="fan-empty"></div>`}
+                      ${c0 ? `<div class="fan-cover center"><img src="${c0.coverDataUrl||PdfEngine.generateFallbackCover(c0.title,c0.author)}" alt=""/></div>` : `<div class="fan-empty" style="width:92px;transform:translateY(-6px);">Vazio</div>`}
+                      ${c2 ? `<div class="fan-cover"><img src="${c2.coverDataUrl||PdfEngine.generateFallbackCover(c2.title,c2.author)}" alt=""/></div>` : `<div class="fan-empty"></div>`}
+                    </div>
+                  </article>`;
+              }).join('')}
+            </div>
+          ` : filtered.length===0 ? `
+            <div class="empty-state"><h3>Nenhum livro encontrado</h3><p>${state.books.length===0?'Importe seus livros em PDF para montar sua biblioteca pessoal.':'Limpe os filtros ou pesquise outro termo.'}</p>${state.books.length===0?`<button class="btn-primary" id="lib-empty-add">Importar PDF</button>`:`<button class="btn-secondary" id="lib-clear-filters">Limpar filtros</button>`}</div>
+          ` : state.libDisplay==='grid' ? `<div class="books-grid">${filtered.map(bookCardHtml).join('')}</div>` : `<div class="books-list">${filtered.map(b=>`<div class="book-list-row" data-open-book="${b.id}"><div class="book-list-thumb"><img src="${b.coverDataUrl||PdfEngine.generateFallbackCover(b.title,b.author)}" alt="${esc(b.title)}"/></div><div class="book-list-main"><div class="book-list-title">${esc(b.title)}</div><div class="book-list-meta"><span>${esc(b.author||'Autor desconhecido')}</span>${b.genre?`<span>• ${esc(b.genre)}</span>`:''}<span>• ${b.totalPages||0} pág.</span><span>• ${STATUS_LABELS[b.status]} (${calcProg(b)}%)</span></div></div><div class="book-list-right">${b.rating?`<span style="color:var(--gold);font-size:13px;">${starsTxt(b.rating)}</span>`:''}<button class="btn-secondary btn-sm" data-read-book="${b.id}">Ler</button></div></div>`).join('')}</div>`}`;
+
+        el.querySelector('#lib-add-btn')?.addEventListener('click', openImportModal);
+        el.querySelector('#lib-empty-add')?.addEventListener('click', openImportModal);
+        el.querySelector('#lib-collections-btn')?.addEventListener('click', openCollectionsModal);
+        el.querySelector('#btn-toggle-filters').addEventListener('click', () => { state.showLibFilters = !state.showLibFilters; renderLibraryView(); });
+
+        const sInp = el.querySelector('#lib-search-input');
+        sInp.addEventListener('input', e => {
+          state.libSearch = e.target.value;
+          if (isCollectionsTab && state.libSearch.trim()) state.libStatus = 'all';
+          renderLibraryView();
+          const r = document.getElementById('lib-search-input'); if (r) { r.focus(); r.setSelectionRange(r.value.length, r.value.length); }
+        });
+        sInp.addEventListener('keydown', async e => { if (e.key === 'Enter' && sInp.value.trim()) { await pushRecentSearch(sInp.value); renderLibraryView(); } });
+
+        el.querySelector('#btn-clear-recent-searches')?.addEventListener('click', async () => { state.recentSearches = []; await FolioDB.setSetting('recentSearches', []); renderLibraryView(); });
+        el.querySelectorAll('[data-use-search]').forEach(n => n.addEventListener('click', () => { state.libSearch = n.dataset.useSearch; if (state.libStatus==='__collections__') state.libStatus='all'; renderLibraryView(); }));
+        el.querySelectorAll('[data-del-search]').forEach(btn => btn.addEventListener('click', async () => { state.recentSearches.splice(Number(btn.dataset.delSearch), 1); await FolioDB.setSetting('recentSearches', state.recentSearches); renderLibraryView(); }));
+
+        el.querySelectorAll('[data-pill-status]').forEach(b => b.addEventListener('click', () => {
+          state.libStatus = b.dataset.pillStatus;
+          if (state.libStatus === 'all') state.libCollection = 'all';
+          renderLibraryView();
+        }));
+        el.querySelectorAll('[data-open-col-card]').forEach(card => card.addEventListener('click', () => { state.libCollection = card.dataset.openColCard; state.libStatus = 'all'; renderLibraryView(); }));
+        el.querySelector('#lib-filter-genre')?.addEventListener('change', e => { state.libGenre = e.target.value; renderLibraryView(); });
+        el.querySelector('#lib-filter-collection')?.addEventListener('change', e => { state.libCollection = e.target.value; renderLibraryView(); });
+        el.querySelector('#lib-sort-select')?.addEventListener('change', e => { state.libSort = e.target.value; renderLibraryView(); });
+        el.querySelectorAll('[data-display]').forEach(b => b.addEventListener('click', () => { state.libDisplay = b.dataset.display; renderLibraryView(); }));
+        el.querySelector('#lib-clear-filters')?.addEventListener('click', () => { state.libSearch=''; state.libStatus='all'; state.libGenre='all'; state.libCollection='all'; renderLibraryView(); });
+        bindBookClicks(el);
+      }
+
+      function renderReadingView() {
+        const el = document.getElementById('view-reading'), books = state.books.filter(b=>b.status==='lendo').sort((a,b)=>new Date(b.lastReadAt||b.addedAt)-new Date(a.lastReadAt||a.addedAt));
+        el.innerHTML = `<div class="page-header"><div><span class="eyebrow">Em andamento</span><h1 class="page-title">Lendo agora</h1><p class="page-subtitle">${books.length} ${books.length===1?'livro em leitura':'livros em leitura'}</p></div></div>${books.length===0?`<div class="empty-state"><h3>Nenhum livro em andamento</h3><p>Ao abrir qualquer livro da biblioteca e avançar pelas páginas, ele aparecerá aqui.</p><button class="btn-secondary" id="reading-go-lib">Ir para Biblioteca</button></div>`:`<div class="reading-cards-grid">${books.map(b=>`<article class="reading-card"><div class="reading-card-cover" data-open-book="${b.id}"><img src="${b.coverDataUrl||PdfEngine.generateFallbackCover(b.title,b.author)}" alt="${esc(b.title)}"/></div><div class="reading-card-body"><div class="reading-card-title" data-open-book="${b.id}">${esc(b.title)}</div><div class="reading-card-author">${esc(b.author||'Autor desconhecido')}</div><div class="progress-meta"><span>Pág. ${b.currentPage||1} de ${b.totalPages||'?'}</span><span>${calcProg(b)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${calcProg(b)}%"></div></div><div class="reading-card-footer"><button class="btn-primary btn-sm" data-read-book="${b.id}">Continuar leitura</button><button class="btn-ghost-sm" data-open-book="${b.id}">Detalhes</button></div></div></article>`).join('')}</div>`}`;
+        el.querySelector('#reading-go-lib')?.addEventListener('click', () => navigate('library'));
+        bindBookClicks(el);
+      }
+
+      function renderFinishedView() {
+        const el = document.getElementById('view-finished'), books = state.books.filter(b=>b.status==='lido').sort((a,b)=>new Date(b.finishedAt||b.addedAt)-new Date(a.finishedAt||a.addedAt));
+        el.innerHTML = `<div class="page-header"><div><span class="eyebrow">Concluídos</span><h1 class="page-title">Livros lidos</h1><p class="page-subtitle">Seu histórico de leituras concluídas, avaliações e resenhas.</p></div></div>${books.length===0?`<div class="empty-state"><h3>Ainda não há livros concluídos</h3><p>Ao finalizar um livro (ou marcá-lo como "Lido"), você poderá avaliar e registrar sua resenha pessoal.</p></div>`:`<div class="reading-cards-grid">${books.map(b=>`<article class="reading-card" style="flex-direction:column;"><div style="display:flex;gap:15px;"><div class="reading-card-cover" data-open-book="${b.id}"><img src="${b.coverDataUrl||PdfEngine.generateFallbackCover(b.title,b.author)}" alt="${esc(b.title)}"/></div><div class="reading-card-body"><div class="reading-card-title" data-open-book="${b.id}">${esc(b.title)}</div><div class="reading-card-author">${esc(b.author||'Autor desconhecido')}</div><div class="star-rating" data-rate-book="${b.id}">${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${(b.rating||0)>=n?'active':''}" data-star="${n}">★</button>`).join('')}</div><div style="margin-top:8px;font-size:12px;color:var(--text-secondary);">Concluído em:<input type="date" data-finish-date="${b.id}" value="${b.finishedAt||''}" style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:3px 7px;font-size:12px;margin-left:4px;"/></div></div></div><div class="field-group" style="margin-bottom:0;"><textarea rows="2" placeholder="Escreva sua resenha pessoal..." data-review-input="${b.id}">${esc(b.review||'')}</textarea></div><div style="display:flex;justify-content:space-between;align-items:center;"><button class="btn-ghost-sm" data-open-book="${b.id}">Histórico e notas</button><button class="btn-secondary btn-sm" data-save-review="${b.id}">Salvar resenha</button></div></article>`).join('')}</div>`}`;
+        el.querySelectorAll('[data-rate-book]').forEach(w => w.querySelectorAll('[data-star]').forEach(btn => btn.addEventListener('click', async () => { const b = await FolioDB.getBook(w.dataset.rateBook); if (!b) return; b.rating = Number(btn.dataset.star); await FolioDB.saveBook(b); await reloadData(); renderFinishedView(); toast('Avaliação salva.'); })));
+        el.querySelectorAll('[data-finish-date]').forEach(i => i.addEventListener('change', async () => { const b = await FolioDB.getBook(i.dataset.finishDate); if (!b) return; b.finishedAt = i.value; await FolioDB.saveBook(b); await reloadData(); toast('Data atualizada.'); }));
+        el.querySelectorAll('[data-save-review]').forEach(btn => btn.addEventListener('click', async () => { const id = btn.dataset.saveReview, b = await FolioDB.getBook(id); if (!b) return; b.review = el.querySelector(`[data-review-input="${id}"]`).value.trim(); await FolioDB.saveBook(b); await reloadData(); toast('Resenha salva.'); }));
+        bindBookClicks(el);
+      }
+
+      function renderWantView() {
+        const el = document.getElementById('view-want'), books = state.books.filter(b=>b.status==='quero_ler');
+        el.innerHTML = `<div class="page-header"><div><span class="eyebrow">Na Fila</span><h1 class="page-title">Quero ler</h1><p class="page-subtitle">${books.length} ${books.length===1?'livro em PDF reservado':'livros em PDF reservados'}</p></div><button class="btn-primary btn-sm hide-sm" id="want-add-btn">+ Adicionar livro</button></div>${books.length===0?`<div class="empty-state"><h3>Lista "Quero ler" vazia</h3><p>Marque seus PDFs com o status "Quero ler". Para salvar livros sem PDF (apenas foto e nome), use a aba Wishlist.</p></div>`:`<div class="reading-cards-grid">${books.map(b=>`<article class="reading-card"><div class="reading-card-cover" data-open-book="${b.id}"><img src="${b.coverDataUrl||PdfEngine.generateFallbackCover(b.title,b.author)}" alt="${esc(b.title)}"/></div><div class="reading-card-body"><div class="reading-card-title" data-open-book="${b.id}">${esc(b.title)}</div><div class="reading-card-author">${esc(b.author||'Autor desconhecido')}</div><div style="font-size:12px;color:var(--text-muted);">${b.totalPages||0} páginas ${b.genre?`· ${esc(b.genre)}`:''}</div><div class="reading-card-footer"><button class="btn-primary btn-sm" data-read-book="${b.id}">Começar a ler</button><button class="btn-ghost-sm" data-open-book="${b.id}">Perfil</button></div></div></article>`).join('')}</div>`}`;
+        el.querySelector('#want-add-btn')?.addEventListener('click', openImportModal);
+        bindBookClicks(el);
+      }
+
+      function renderWishlistView() {
+        const el = document.getElementById('view-wishlist'), list = state.wishlist || [];
+        el.innerHTML = `
+          <div class="page-header">
+            <div><span class="eyebrow">Lista de Desejos</span><h1 class="page-title">Wishlist</h1><p class="page-subtitle">${list.length} ${list.length===1?'livro salvo para o futuro':'livros salvos para o futuro'}</p></div>
+            <button class="btn-primary btn-sm" id="wish-add-btn">+ Adicionar à Wishlist</button>
+          </div>
+          ${list.length===0 ? `<div class="empty-state"><h3>Sua Wishlist está vazia</h3><p>Salve aqui livros futuros usando apenas a foto e o nome do livro, sem precisar ter o PDF ainda.</p><button class="btn-primary" id="wish-empty-add">Adicionar primeiro livro</button></div>` : `<div class="books-grid">${list.map(it=>`<article class="book-card" data-edit-wish="${it.id}"><div class="book-cover-wrap"><img src="${it.coverDataUrl||PdfEngine.generateFallbackCover(it.title,it.author)}" alt="${esc(it.title)}" loading="lazy"/></div><div class="book-card-info"><div class="book-card-title">${esc(it.title)}</div>${it.author?`<div class="book-card-author">${esc(it.author)}</div>`:''}${it.note?`<div class="book-card-author" style="color:var(--gold);font-size:11.5px;">${esc(it.note)}</div>`:''}</div></article>`).join('')}</div>`}`;
+        el.querySelector('#wish-add-btn')?.addEventListener('click', () => openWishlistModal());
+        el.querySelector('#wish-empty-add')?.addEventListener('click', () => openWishlistModal());
+        el.querySelectorAll('[data-edit-wish]').forEach(c => c.addEventListener('click', () => openWishlistModal(c.dataset.editWish)));
+      }
+
+      function openWishlistModal(wishId = null) {
+        state.pendingWishCover = null;
+        document.getElementById('wishlist-form').reset(); document.getElementById('wish-cover-input').value = '';
+        const item = wishId ? state.wishlist.find(w => w.id === wishId) : null;
+        if (item) {
+          document.getElementById('wish-modal-title').textContent = 'Editar livro da Wishlist';
+          document.getElementById('wish-id').value = item.id;
+          document.getElementById('wish-title').value = item.title || '';
+          document.getElementById('wish-author').value = item.author || '';
+          document.getElementById('wish-note').value = item.note || '';
+          state.pendingWishCover = item.coverDataUrl || null;
+          document.getElementById('wish-cover-preview').innerHTML = `<img src="${item.coverDataUrl||PdfEngine.generateFallbackCover(item.title,item.author)}" alt="Capa"/>`;
+          document.getElementById('btn-wish-delete').classList.remove('hidden');
+        } else {
+          document.getElementById('wish-modal-title').textContent = 'Adicionar à Wishlist';
+          document.getElementById('wish-id').value = '';
+          document.getElementById('wish-cover-preview').innerHTML = '<span>Foto</span>';
+          document.getElementById('btn-wish-delete').classList.add('hidden');
+        }
+        openModal('wishlist-modal');
+      }
+
+      function renderStatsView() {
+        const el = document.getElementById('view-stats'), finished = state.books.filter(b=>b.status==='lido');
+        const totalPages = state.books.reduce((a,b) => a + (b.status==='lido'?(b.totalPages||0):Math.max(b.highestPageReached||0,b.currentPage||0)), 0);
+        const yearsSet = new Set([new Date().getFullYear()]);
+        finished.forEach(b=>{ if(b.finishedAt){ const y=new Date(b.finishedAt+'T12:00:00').getFullYear(); if(!isNaN(y)) yearsSet.add(y); }});
+        state.history.forEach(h=>{ const y=new Date(h.timestamp).getFullYear(); if(!isNaN(y)) yearsSet.add(y); });
+        const years = Array.from(yearsSet).sort((a,b)=>b-a);
+        const finYear = finished.filter(b=>b.finishedAt && new Date(b.finishedAt+'T12:00:00').getFullYear()===state.statsYear).length;
+        const avg = (finYear / (state.statsYear===new Date().getFullYear()?Math.max(1,new Date().getMonth()+1):12)).toFixed(1).replace('.',',');
+        const gCounts = {}; state.books.forEach(b=>{ const g=b.genre||'Sem categoria'; gCounts[g]=(gCounts[g]||0)+1; });
+        const topG = Object.entries(gCounts).sort((a,b)=>b[1]-a[1]).slice(0,6), maxG = Math.max(1,...topG.map(x=>x[1]));
+        const goalPct = Math.min(100, Math.round((finYear / Math.max(1,state.annualGoal)) * 100));
+
+        el.innerHTML = `<div class="page-header"><div><span class="eyebrow">Métricas Pessoais</span><h1 class="page-title">Estatísticas</h1><p class="page-subtitle">Acompanhe sua evolução mensal e metas anuais.</p></div><select class="toolbar-select" id="stats-year-select">${years.map(y=>`<option value="${y}" ${y===state.statsYear?'selected':''}>Ano ${y}</option>`).join('')}</select></div><div class="kpi-grid"><div class="kpi-card"><span class="kpi-label">Livros lidos</span><span class="kpi-value">${finished.length}</span><span class="kpi-sub">${finYear} em ${state.statsYear}</span></div><div class="kpi-card"><span class="kpi-label">Páginas lidas</span><span class="kpi-value">${totalPages.toLocaleString('pt-BR')}</span><span class="kpi-sub">em toda biblioteca</span></div><div class="kpi-card"><span class="kpi-label">Média mensal</span><span class="kpi-value">${avg}</span><span class="kpi-sub">livros/mês (${state.statsYear})</span></div><div class="kpi-card"><span class="kpi-label">Meta anual</span><span class="kpi-value">${finYear}/${state.annualGoal}</span><div class="progress-track" style="margin-top:8px;"><div class="progress-fill" style="width:${goalPct}%"></div></div></div></div><div class="stats-charts-grid"><div class="chart-card"><div class="chart-card-header"><h3>Livros lidos por mês (${state.statsYear})</h3></div><div class="chart-svg-wrap" id="chart-monthly-books"></div></div><div class="chart-card"><div class="chart-card-header"><h3>Páginas lidas em ${state.statsYear}</h3></div><div class="chart-svg-wrap" id="chart-pages-evolution"></div></div></div><div class="stats-charts-grid"><div class="chart-card"><div class="chart-card-header"><h3>Acervo por categoria</h3></div>${topG.length?`<div class="genre-bars">${topG.map(([g,c])=>`<div class="genre-bar-row"><span class="genre-bar-label">${esc(g)}</span><div class="progress-track"><div class="progress-fill" style="width:${Math.round((c/maxG)*100)}%"></div></div><span style="text-align:right;color:var(--text-secondary);">${c}</span></div>`).join('')}</div>`:`<p class="muted-text">Adicione livros para ver as categorias.</p>`}</div><div class="chart-card"><div class="chart-card-header"><h3>Resumo por ano</h3></div><div class="history-list">${years.map(y=>`<div class="history-item"><div><strong>${y}</strong><div class="history-item-sub">${state.history.filter(h=>new Date(h.timestamp).getFullYear()===y).reduce((a,h)=>a+(h.pagesDelta||0),0).toLocaleString('pt-BR')} páginas lidas</div></div><span class="reader-percent-pill">${finished.filter(b=>b.finishedAt&&new Date(b.finishedAt+'T12:00:00').getFullYear()===y).length} livros</span></div>`).join('')}</div></div></div>`;
+        el.querySelector('#stats-year-select').addEventListener('change', e => { state.statsYear = Number(e.target.value); renderStatsView(); });
+        FolioCharts.renderMonthlyBooksChart(document.getElementById('chart-monthly-books'), state.books, state.statsYear);
+        FolioCharts.renderPagesEvolutionChart(document.getElementById('chart-pages-evolution'), state.history, state.statsYear);
+      }
+
+      function renderProfileView() {
+        const el = document.getElementById('view-profile'), book = state.books.find(b=>b.id===state.selectedBookId);
+        if (!book) { navigate('library'); return; }
+        const pct = calcProg(book), cov = book.coverDataUrl || PdfEngine.generateFallbackCover(book.title, book.author);
+        const bCols = state.collections.filter(c => (book.collectionIds||[]).includes(c.id));
+        const bHist = state.history.filter(h => h.bookId === book.id).slice(0,10);
+        const notes = (book.notes || []).slice().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        el.innerHTML = `
+          <div class="profile-back-bar">
+            <button class="btn-ghost" id="profile-back-btn">← Voltar</button>
+            <div style="display:flex;gap:8px;"><button class="btn-secondary btn-sm" id="profile-edit-btn">Editar dados</button><button class="btn-danger btn-sm" id="profile-delete-btn">Excluir</button></div>
+          </div>
+          <div class="profile-hero">
+            <div><div class="profile-cover-box"><img src="${cov}" alt="${esc(book.title)}"/></div></div>
+            <div>
+              <span class="eyebrow">${esc(book.genre || 'Acervo Particular')}</span>
+              <h1 class="profile-title">${esc(book.title)}</h1>
+              <p class="profile-author">${esc(book.author || 'Autor desconhecido')}</p>
+              <div class="profile-specs">
+                <div class="spec-item"><span>Status</span><strong><select id="profile-status-select" style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:4px 8px;font-size:13px;margin-top:3px;"><option value="nao_iniciado" ${book.status==='nao_iniciado'?'selected':''}>Não iniciado</option><option value="quero_ler" ${book.status==='quero_ler'?'selected':''}>Quero ler</option><option value="lendo" ${book.status==='lendo'?'selected':''}>Lendo</option><option value="lido" ${book.status==='lido'?'selected':''}>Lido</option></select></strong></div>
+                <div class="spec-item"><span>Páginas</span><strong>${book.totalPages||'—'}</strong></div>
+                <div class="spec-item"><span>Editora</span><strong>${esc(book.publisher||'—')}</strong></div>
+                <div class="spec-item"><span>Ano</span><strong>${esc(book.year||'—')}</strong></div>
+                <div class="spec-item"><span>Adicionado</span><strong>${fmtDate(book.addedAt)}</strong></div>
+                <div class="spec-item"><span>Concluído</span><strong>${book.finishedAt?fmtDate(book.finishedAt):'—'}</strong></div>
+              </div>
+              <div class="progress-meta"><span>Progresso atual: pág. ${book.currentPage||1} de ${book.totalPages||'?'}</span><span>${pct}%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              ${bCols.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;">${bCols.map(c=>`<span class="pill-option selected">${esc(c.name)}</span>`).join('')}</div>` : ''}
+              <div class="profile-actions">
+                <button class="btn-primary" id="profile-read-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>${book.currentPage>1?`Continuar da pág. ${book.currentPage}`:'Abrir leitor PDF'}</span></button>
+                <button class="btn-secondary" id="profile-download-btn">Baixar cópia PDF</button>
+              </div>
+            </div>
+          </div>
+          <div class="profile-grid-sections">
+            <div class="panel-card">
+              <h3>Avaliação e Resenha</h3>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><div class="star-rating" id="profile-stars">${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${(book.rating||0)>=n?'active':''}" data-star="${n}">★</button>`).join('')}</div><span class="muted-text">${book.rating?`${book.rating} de 5`:'Sem avaliação'}</span></div>
+              <div class="field-group"><label for="profile-review-text">Comentários pessoais</label><textarea id="profile-review-text" rows="4">${esc(book.review||'')}</textarea></div>
+              <button class="btn-secondary btn-sm" id="profile-save-review">Salvar avaliação e resenha</button>
+            </div>
+            <div class="panel-card">
+              <h3>Anotações e Citações</h3>
+              <form id="profile-note-form" class="field-group"><textarea id="profile-note-input" rows="2" placeholder="Registre uma citação ou reflexão..." required></textarea><div style="display:flex;gap:8px;margin-top:6px;"><input type="number" id="profile-note-page" min="1" max="${book.totalPages||9999}" placeholder="Pág. (opcional)" style="width:140px;"/><button type="submit" class="btn-secondary btn-sm">Adicionar</button></div></form>
+              <div class="notes-list">${notes.length?notes.map(n=>`<div class="note-item"><div class="note-item-head"><span>${n.page?`Página ${n.page}`:'Nota geral'} · ${fmtDT(n.createdAt)}</span><button type="button" style="color:var(--text-muted);" data-delete-note="${n.id}">✕</button></div><div class="note-item-text">${esc(n.text)}</div></div>`).join(''):`<p class="muted-text">Nenhuma anotação registrada ainda.</p>`}</div>
+            </div>
+          </div>
+          <div class="panel-card" style="margin-top:18px;">
+            <h3>Marcadores e Histórico neste livro</h3>
+            <div class="profile-grid-sections" style="margin-top:8px;">
+              <div><p class="muted-text" style="margin-top:0;">Páginas favoritas (${(book.bookmarks||[]).length})</p>${(book.bookmarks||[]).length?(book.bookmarks||[]).slice().sort((a,b)=>a.page-b.page).map(bm=>`<div class="history-item" style="margin-bottom:6px;"><span>Página <strong>${bm.page}</strong></span><button class="btn-ghost-sm" data-jump-bookmark="${bm.page}">Abrir</button></div>`).join(''):`<p class="muted-text">Nenhum marcador salvo.</p>`}</div>
+              <div><p class="muted-text" style="margin-top:0;">Sessões recentes</p>${bHist.length?bHist.map(h=>`<div class="history-item" style="margin-bottom:6px;"><span>Pág. ${h.fromPage} → ${h.toPage}</span><span class="history-item-date">${fmtDT(h.timestamp)}</span></div>`).join(''):`<p class="muted-text">Sem sessões registradas.</p>`}</div>
+            </div>
+          </div>`;
+
+        el.querySelector('#profile-back-btn').addEventListener('click', () => navigate(state.previousView || 'library'));
+        el.querySelector('#profile-read-btn').addEventListener('click', () => openPdfReader(book.id));
+        el.querySelector('#profile-edit-btn').addEventListener('click', () => openEditModal(book.id));
+        el.querySelector('#profile-delete-btn').addEventListener('click', async () => {
+          if (!(await confirmDialog('Excluir livro', `Remover "${book.title}" e seu arquivo PDF permanentemente?`))) return;
+          await FolioDB.deleteBook(book.id); await reloadData(); toast('Livro removido.'); navigate('library');
+        });
+        el.querySelector('#profile-download-btn').addEventListener('click', async () => {
+          const rec = await FolioDB.getPdfFile(book.id); if (!rec) return toast('Arquivo PDF não encontrado.');
+          const url = URL.createObjectURL(new Blob([rec.data], { type:'application/pdf' }));
+          const a = document.createElement('a'); a.href = url; a.download = rec.fileName || `${book.title}.pdf`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+        });
+        el.querySelector('#profile-status-select').addEventListener('change', async e => {
+          const fresh = await FolioDB.getBook(book.id); fresh.status = e.target.value;
+          if (fresh.status === 'lido') { if (!fresh.finishedAt) fresh.finishedAt = new Date().toISOString().slice(0,10); if (fresh.totalPages) fresh.currentPage = fresh.totalPages; }
+          await FolioDB.saveBook(fresh); await reloadData(); renderProfileView(); toast('Status atualizado.');
+        });
+        el.querySelectorAll('#profile-stars .star-btn').forEach(btn => btn.addEventListener('click', async () => { const fresh = await FolioDB.getBook(book.id); fresh.rating = Number(btn.dataset.star); await FolioDB.saveBook(fresh); await reloadData(); renderProfileView(); }));
+        el.querySelector('#profile-save-review').addEventListener('click', async () => { const fresh = await FolioDB.getBook(book.id); fresh.review = document.getElementById('profile-review-text').value.trim(); await FolioDB.saveBook(fresh); await reloadData(); toast('Resenha salva.'); });
+        el.querySelector('#profile-note-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const text = document.getElementById('profile-note-input').value.trim(), pg = document.getElementById('profile-note-page').value;
+          if (!text) return;
+          const fresh = await FolioDB.getBook(book.id); fresh.notes = fresh.notes || [];
+          fresh.notes.push({ id: uid(), text, page: pg ? Number(pg) : null, createdAt: new Date().toISOString() });
+          await FolioDB.saveBook(fresh); await reloadData(); renderProfileView(); toast('Anotação salva.');
+        });
+        el.querySelectorAll('[data-delete-note]').forEach(btn => btn.addEventListener('click', async () => {
+          const fresh = await FolioDB.getBook(book.id); fresh.notes = (fresh.notes || []).filter(n => n.id !== btn.dataset.deleteNote);
+          await FolioDB.saveBook(fresh); await reloadData(); renderProfileView();
+        }));
+        el.querySelectorAll('[data-jump-bookmark]').forEach(btn => btn.addEventListener('click', () => openPdfReader(book.id, Number(btn.dataset.jumpBookmark))));
+      }
+
+      /* IMPORTAÇÃO & EDIÇÃO */
+      function openImportModal() {
+        state.pendingImport = null;
+        document.getElementById('import-form').classList.add('hidden');
+        document.getElementById('pdf-dropzone').classList.remove('hidden');
+        document.querySelector('#pdf-dropzone .dropzone-content').classList.remove('hidden');
+        document.getElementById('import-parsing-state').classList.add('hidden');
+        document.getElementById('pdf-file-input').value = '';
+        document.getElementById('import-form').reset();
+        renderCollectionPills('imp-collections', []);
+        openModal('import-modal');
+      }
+
+      function renderCollectionPills(id, selected) {
+        const c = document.getElementById(id);
+        if (!state.collections.length) { c.innerHTML = '<span class="muted-text">Nenhuma coleção criada.</span>'; return; }
+        c.innerHTML = state.collections.map(x => `<button type="button" class="pill-option ${selected.includes(x.id)?'selected':''}" data-col-pill="${x.id}">${esc(x.name)}</button>`).join('');
+        c.querySelectorAll('[data-col-pill]').forEach(b => b.addEventListener('click', () => b.classList.toggle('selected')));
+      }
+      const getSelectedCols = (id) => Array.from(document.querySelectorAll(`#${id} .pill-option.selected`)).map(b => b.dataset.colPill);
+
+      async function handleSelectedPdfFile(file) {
+        if (!file || (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf')) return toast('Selecione um arquivo PDF válido.');
+        const dc = document.querySelector('#pdf-dropzone .dropzone-content'), ld = document.getElementById('import-parsing-state');
+        dc.classList.add('hidden'); ld.classList.remove('hidden');
+        try {
+          const ab = await file.arrayBuffer(), info = await PdfEngine.inspectPdf(ab, file.name);
+          state.pendingImport = { arrayBuffer: ab, fileName: file.name, fileSize: file.size, totalPages: info.totalPages, coverDataUrl: info.coverDataUrl };
+          document.getElementById('imp-title').value = info.title;
+          document.getElementById('imp-author').value = info.author;
+          document.getElementById('imp-year').value = info.year;
+          document.getElementById('import-cover-preview').innerHTML = `<img src="${info.coverDataUrl}" alt="Capa"/>`;
+          document.getElementById('import-pdf-meta-info').textContent = `${info.totalPages} páginas · ${(file.size/(1024*1024)).toFixed(2)} MB`;
+          document.getElementById('pdf-dropzone').classList.add('hidden');
+          document.getElementById('import-form').classList.remove('hidden');
+        } catch (err) { dc.classList.remove('hidden'); ld.classList.add('hidden'); toast(err.message || 'Erro ao ler PDF.'); }
+      }
+
+      function openEditModal(bookId) {
+        const b = state.books.find(x => x.id === bookId); if (!b) return;
+        state.editCustomCover = b.coverDataUrl || null;
+        document.getElementById('edit-book-id').value = b.id;
+        document.getElementById('edit-title').value = b.title || '';
+        document.getElementById('edit-author').value = b.author || '';
+        document.getElementById('edit-genre').value = b.genre || '';
+        document.getElementById('edit-publisher').value = b.publisher || '';
+        document.getElementById('edit-year').value = b.year || '';
+        document.getElementById('edit-pages').value = b.totalPages || 1;
+        document.getElementById('edit-status').value = b.status || 'nao_iniciado';
+        document.getElementById('edit-finished-at').value = b.finishedAt || '';
+        document.getElementById('edit-cover-preview').innerHTML = `<img src="${b.coverDataUrl||PdfEngine.generateFallbackCover(b.title,b.author)}" alt="Capa"/>`;
+        renderCollectionPills('edit-collections', b.collectionIds || []);
+        openModal('edit-modal');
+      }
+
+      function openCollectionsModal() { renderCollectionsManager(); openModal('collections-modal'); }
+      function renderCollectionsManager() {
+        const list = document.getElementById('collections-manage-list');
+        if (!state.collections.length) { list.innerHTML = '<p class="muted-text">Nenhuma coleção.</p>'; return; }
+        list.innerHTML = state.collections.map(c => `<div class="collection-manage-item"><div><strong>${esc(c.name)}</strong> <span class="muted-text">(${state.books.filter(b=>(b.collectionIds||[]).includes(c.id)).length})</span></div><button type="button" class="btn-ghost-sm" style="color:var(--danger);" data-del-col="${c.id}">Excluir</button></div>`).join('');
+        list.querySelectorAll('[data-del-col]').forEach(btn => btn.addEventListener('click', async () => {
+          const cid = btn.dataset.delCol;
+          await FolioDB.deleteCollection(cid);
+          for (const b of state.books) { if ((b.collectionIds||[]).includes(cid)) { b.collectionIds = b.collectionIds.filter(x => x !== cid); await FolioDB.saveBook(b); } }
+          if (state.libCollection === cid) state.libCollection = 'all';
+          await reloadData(); renderCollectionsManager(); renderCurrentView(); toast('Coleção excluída.');
+        }));
+      }
+
+      async function openSettingsModal() {
+        document.getElementById('set-app-theme').value = state.appTheme;
+        document.getElementById('set-library-name').value = state.libraryName;
+        document.getElementById('set-annual-goal').value = state.annualGoal;
+        if (navigator.storage && navigator.storage.estimate) {
+          try { const e = await navigator.storage.estimate(); document.getElementById('storage-usage-info').textContent = `Armazenamento local: ${((e.usage||0)/(1024*1024)).toFixed(1)} MB usados.`; } catch (_) {}
+        }
+        openModal('settings-modal');
+      }
+
+      /* LEITOR PDF */
+      async function openPdfReader(bookId, startAtPage = null) {
+        const book = state.books.find(b => b.id === bookId); if (!book) return;
+        const pdfRec = await FolioDB.getPdfFile(bookId);
+        if (!pdfRec || !pdfRec.data) return toast('Arquivo PDF não encontrado.');
+        const rEl = document.getElementById('pdf-reader'); rEl.classList.add('open'); rEl.classList.remove('chrome-hidden'); rEl.setAttribute('aria-hidden','false');
+        setReaderTheme(state.readerTheme);
+        document.getElementById('reader-book-title').textContent = book.title;
+        document.getElementById('reader-book-author').textContent = book.author || '';
+        document.getElementById('reader-page-loader').classList.remove('hidden');
+        try {
+          const pdfDoc = await PdfEngine.loadPdfDocument(pdfRec.data);
+          const tot = pdfDoc.numPages, initP = Math.max(1, Math.min(tot, startAtPage || book.currentPage || 1));
+          if (book.totalPages !== tot) { book.totalPages = tot; await FolioDB.saveBook(book); }
+          state.reader = { ...state.reader, isOpen:true, bookId, pdfDoc, currentPage:initP, totalPages:tot, fitMode:'width', sessionStartPage:initP, sessionMaxPage:initP, positionHistory:[initP], outline:await PdfEngine.extractOutline(pdfDoc) };
+          document.getElementById('reader-page-slider').max = tot;
+          document.getElementById('reader-page-input').max = tot;
+          document.getElementById('reader-total-pages').textContent = `/ ${tot}`;
+          await renderReaderPage(initP); updateReaderControls(); renderReaderDrawer();
+        } catch (err) { toast('Erro ao abrir PDF.'); await closePdfReader(); }
+      }
+
+      async function closePdfReader() {
+        if (!state.reader.isOpen) return;
+        const b = await FolioDB.getBook(state.reader.bookId);
+        if (b && (state.reader.sessionStartPage !== state.reader.currentPage || state.reader.sessionMaxPage > state.reader.sessionStartPage)) {
+          await FolioDB.addHistoryEntry({ id:uid(), bookId:b.id, bookTitle:b.title, fromPage:state.reader.sessionStartPage, toPage:state.reader.currentPage, pagesDelta:Math.max(0,state.reader.sessionMaxPage-state.reader.sessionStartPage), timestamp:new Date().toISOString() });
+        }
+        if (state.reader.renderTask) try { state.reader.renderTask.cancel(); } catch (_) {}
+        if (state.reader.pdfDoc) try { await state.reader.pdfDoc.destroy(); } catch (_) {}
+        if (document.fullscreenElement) try { await document.exitFullscreen(); } catch (_) {}
+        state.reader.isOpen = false; state.reader.bookId = null; state.reader.pdfDoc = null;
+        document.getElementById('pdf-reader').classList.remove('open');
+        document.getElementById('reader-drawer').classList.remove('open');
+        await reloadData(); renderCurrentView();
+      }
+
+      async function renderReaderPage(num) {
+        if (!state.reader.pdfDoc) return;
+        const ld = document.getElementById('reader-page-loader'); ld.classList.remove('hidden');
+        if (state.reader.renderTask) try { state.reader.renderTask.cancel(); } catch (_) {}
+        try {
+          const p = await state.reader.pdfDoc.getPage(num), base = p.getViewport({ scale:1 }), st = document.getElementById('reader-stage');
+          let sc = state.reader.scale;
+          if (state.reader.fitMode === 'width') { sc = Math.min(Math.max(280, st.clientWidth - 32), 920) / base.width; state.reader.scale = sc; }
+          const dpr = Math.min(window.devicePixelRatio || 1, 2.5), vp = p.getViewport({ scale:sc }), c = document.getElementById('pdf-canvas'), ctx = c.getContext('2d');
+          c.width = Math.floor(vp.width*dpr); c.height = Math.floor(vp.height*dpr); c.style.width = `${Math.floor(vp.width)}px`; c.style.height = `${Math.floor(vp.height)}px`;
+          ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,vp.width,vp.height);
+          const task = p.render({ canvasContext:ctx, viewport:vp }); state.reader.renderTask = task;
+          await task.promise; state.reader.renderTask = null; ld.classList.add('hidden'); st.scrollTop = 0;
+
+          const book = await FolioDB.getBook(state.reader.bookId);
+          if (book) {
+            if (num > state.reader.sessionMaxPage) state.reader.sessionMaxPage = num;
+            book.currentPage = num; book.highestPageReached = Math.max(book.highestPageReached||0, num); book.lastReadAt = new Date().toISOString();
+            if (num >= state.reader.totalPages && state.reader.totalPages > 1) {
+              if (book.status !== 'lido') { book.status = 'lido'; book.finishedAt = new Date().toISOString().slice(0,10); toast('Livro concluído!'); }
+            } else if (book.status === 'nao_iniciado' || book.status === 'quero_ler') book.status = 'lendo';
+            await FolioDB.saveBook(book);
+          }
+        } catch (err) { if (!err || err.name !== 'RenderingCancelledException') ld.classList.add('hidden'); }
+      }
+
+      async function goToReaderPage(num, recPos = false) {
+        const t = Math.max(1, Math.min(state.reader.totalPages, Math.round(num)));
+        if (recPos && state.reader.currentPage !== t) state.reader.positionHistory.push(t);
+        state.reader.currentPage = t; updateReaderControls(); await renderReaderPage(t);
+        if (document.getElementById('reader-drawer').classList.contains('open')) renderReaderDrawer();
+      }
+
+      function updateReaderControls() {
+        const cur = state.reader.currentPage, tot = state.reader.totalPages;
+        document.getElementById('reader-page-slider').value = cur; document.getElementById('reader-page-input').value = cur;
+        document.getElementById('reader-percent-label').textContent = `${Math.round((cur/Math.max(1,tot))*100)}%`;
+        document.getElementById('reader-zoom-fit').textContent = state.reader.fitMode==='width'?'Ajustado':`${Math.round(state.reader.scale*100)}%`;
+        const b = state.books.find(x => x.id === state.reader.bookId);
+        document.getElementById('reader-bookmark-btn').classList.toggle('bookmarked', Boolean(b && (b.bookmarks||[]).some(bm=>bm.page===cur)));
+      }
+
+      async function toggleBookmark() {
+        const b = await FolioDB.getBook(state.reader.bookId); if (!b) return;
+        const cur = state.reader.currentPage; b.bookmarks = b.bookmarks || [];
+        if (b.bookmarks.some(x => x.page === cur)) { b.bookmarks = b.bookmarks.filter(x => x.page !== cur); toast(`Marcador da pág. ${cur} removido.`); }
+        else { b.bookmarks.push({ page: cur, createdAt: new Date().toISOString() }); toast(`Página ${cur} marcada!`); }
+        await FolioDB.saveBook(b); await reloadData(); updateReaderControls(); renderReaderDrawer();
+      }
+
+      function renderReaderDrawer() {
+        const body = document.getElementById('reader-drawer-body'), tab = state.reader.drawerTab, b = state.books.find(x => x.id === state.reader.bookId);
+        if (tab === 'bookmarks') {
+          const bms = ((b && b.bookmarks) || []).slice().sort((a,b) => a.page - b.page);
+          body.innerHTML = bms.length ? bms.map(bm => `<button class="drawer-item" data-dp="${bm.page}"><span>Página <strong>${bm.page}</strong></span><span class="muted-text">${fmtDT(bm.createdAt)}</span></button>`).join('') : '<p class="muted-text">Nenhum marcador salvo.</p>';
+        } else if (tab === 'toc') {
+          const its = state.reader.outline || [];
+          body.innerHTML = its.length ? its.map(it => `<button class="drawer-item" style="padding-left:${12+it.depth*14}px;" ${it.pageNumber?`data-dp="${it.pageNumber}"`:'disabled'}><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.title)}</span><span class="muted-text">${it.pageNumber||''}</span></button>`).join('') : '<p class="muted-text">PDF sem sumário interno.</p>';
+        } else {
+          body.innerHTML = state.reader.positionHistory.slice().reverse().map((p,i) => `<button class="drawer-item" data-dp="${p}"><span>Página <strong>${p}</strong></span><span class="muted-text">${i===0?'Atual':'Visitada'}</span></button>`).join('');
+        }
+        body.querySelectorAll('[data-dp]').forEach(btn => btn.addEventListener('click', () => goToReaderPage(Number(btn.dataset.dp), true)));
+      }
+
+      async function setReaderTheme(t) {
+        state.readerTheme = t; document.getElementById('pdf-reader').setAttribute('data-theme', t);
+        document.querySelectorAll('[data-reader-theme]').forEach(b => b.classList.toggle('active', b.dataset.readerTheme === t));
+        await FolioDB.setSetting('readerTheme', t);
+      }
+
+      async function toggleFullscreen() {
+        const el = document.getElementById('pdf-reader');
+        if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} return; }
+        if (el.requestFullscreen) { try { await el.requestFullscreen(); return; } catch (_) {} }
+        el.classList.toggle('chrome-hidden');
+      }
+
+      function bindGlobalEvents() {
+        document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.view)));
+        document.getElementById('btn-open-import-sidebar').addEventListener('click', openImportModal);
+        document.getElementById('btn-fab-add').addEventListener('click', () => state.currentView === 'wishlist' ? openWishlistModal() : openImportModal());
+        document.getElementById('btn-manage-collections').addEventListener('click', openCollectionsModal);
+        document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+        document.getElementById('btn-mobile-settings').addEventListener('click', openSettingsModal);
+        document.getElementById('btn-theme-desktop').addEventListener('click', toggleAppTheme);
+        document.getElementById('btn-theme-mobile').addEventListener('click', toggleAppTheme);
+
+        const trigWishCov = () => document.getElementById('wish-cover-input').click();
+        document.getElementById('btn-wish-cover').addEventListener('click', trigWishCov);
+        document.getElementById('wish-cover-preview').addEventListener('click', trigWishCov);
+        document.getElementById('wish-cover-input').addEventListener('change', async e => {
+          if (!e.target.files[0]) return;
+          const url = await PdfEngine.compressCustomCoverImage(e.target.files[0]);
+          state.pendingWishCover = url; document.getElementById('wish-cover-preview').innerHTML = `<img src="${url}" alt="Capa"/>`;
+        });
+        document.getElementById('wishlist-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const id = document.getElementById('wish-id').value, title = document.getElementById('wish-title').value.trim();
+          if (!title) return;
+          const author = document.getElementById('wish-author').value.trim(), note = document.getElementById('wish-note').value.trim();
+          const list = (await FolioDB.getSetting('wishlistBooks', [])) || [];
+          const coverDataUrl = state.pendingWishCover || PdfEngine.generateFallbackCover(title, author);
+          if (id) { const idx = list.findIndex(w => w.id === id); if (idx !== -1) list[idx] = { ...list[idx], title, author, note, coverDataUrl }; }
+          else list.push({ id: uid(), title, author, note, coverDataUrl, addedAt: new Date().toISOString() });
+          await FolioDB.setSetting('wishlistBooks', list);
+          closeModal('wishlist-modal'); await reloadData(); renderCurrentView(); toast('Wishlist salva!');
+        });
+        document.getElementById('btn-wish-delete').addEventListener('click', async () => {
+          const id = document.getElementById('wish-id').value; if (!id) return;
+          if (!(await confirmDialog('Remover da Wishlist', 'Deseja remover este livro da Wishlist?'))) return;
+          const list = ((await FolioDB.getSetting('wishlistBooks', [])) || []).filter(w => w.id !== id);
+          await FolioDB.setSetting('wishlistBooks', list);
+          closeModal('wishlist-modal'); await reloadData(); renderCurrentView(); toast('Livro removido.');
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
+        document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd && bd.id !== 'confirm-modal') closeModal(bd.id); }));
+
+        const dz = document.getElementById('pdf-dropzone'), fi = document.getElementById('pdf-file-input');
+        document.getElementById('btn-choose-pdf').addEventListener('click', () => fi.click());
+        dz.addEventListener('click', e => { if (e.target.id !== 'btn-choose-pdf') fi.click(); });
+        fi.addEventListener('change', e => { if (e.target.files[0]) handleSelectedPdfFile(e.target.files[0]); });
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+        dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); if (e.dataTransfer.files[0]) handleSelectedPdfFile(e.dataTransfer.files[0]); });
+
+        document.getElementById('btn-import-custom-cover').addEventListener('click', () => document.getElementById('import-cover-input').click());
+        document.getElementById('import-cover-input').addEventListener('change', async e => {
+          if (!e.target.files[0] || !state.pendingImport) return;
+          const url = await PdfEngine.compressCustomCoverImage(e.target.files[0]);
+          state.pendingImport.coverDataUrl = url; document.getElementById('import-cover-preview').innerHTML = `<img src="${url}" alt="Capa"/>`;
+        });
+
+        document.getElementById('import-form').addEventListener('submit', async e => {
+          e.preventDefault(); if (!state.pendingImport) return;
+          const btn = document.getElementById('btn-save-import'); btn.disabled = true; btn.textContent = 'Salvando...';
+          try {
+            const bookId = uid(), st = document.getElementById('imp-status').value, now = new Date().toISOString();
+            const book = {
+              id:bookId, title:document.getElementById('imp-title').value.trim()||'Sem título', author:document.getElementById('imp-author').value.trim(),
+              genre:document.getElementById('imp-genre').value.trim(), publisher:document.getElementById('imp-publisher').value.trim(),
+              year:document.getElementById('imp-year').value.trim(), totalPages:state.pendingImport.totalPages,
+              currentPage:st==='lido'?state.pendingImport.totalPages:1, highestPageReached:st==='lido'?state.pendingImport.totalPages:0,
+              status:st, rating:0, review:'', notes:[], bookmarks:[], collectionIds:getSelectedCols('imp-collections'),
+              coverDataUrl:state.pendingImport.coverDataUrl, addedAt:now, lastReadAt:null, finishedAt:st==='lido'?now.slice(0,10):''
+            };
+            await FolioDB.savePdfFile(bookId, state.pendingImport.arrayBuffer, state.pendingImport.fileName, state.pendingImport.fileSize);
+            await FolioDB.saveBook(book);
+            state.pendingImport = null; closeModal('import-modal'); await reloadData(); renderCurrentView(); toast(`"${book.title}" salvo na biblioteca!`);
+          } catch (err) { toast('Erro ao salvar livro.'); }
+          finally { btn.disabled = false; btn.textContent = 'Salvar na Biblioteca'; }
+        });
+
+        document.getElementById('btn-edit-custom-cover').addEventListener('click', () => document.getElementById('edit-cover-input').click());
+        document.getElementById('edit-cover-input').addEventListener('change', async e => {
+          if (!e.target.files[0]) return;
+          const url = await PdfEngine.compressCustomCoverImage(e.target.files[0]);
+          state.editCustomCover = url; document.getElementById('edit-cover-preview').innerHTML = `<img src="${url}" alt="Capa"/>`;
+        });
+        document.getElementById('btn-edit-extract-cover').addEventListener('click', async () => {
+          const rec = await FolioDB.getPdfFile(document.getElementById('edit-book-id').value); if (!rec) return;
+          const url = await PdfEngine.extractFirstPageCoverFromBuffer(rec.data, document.getElementById('edit-title').value, document.getElementById('edit-author').value);
+          state.editCustomCover = url; document.getElementById('edit-cover-preview').innerHTML = `<img src="${url}" alt="Capa"/>`;
+        });
+
+        document.getElementById('edit-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const b = await FolioDB.getBook(document.getElementById('edit-book-id').value); if (!b) return;
+          b.title = document.getElementById('edit-title').value.trim() || b.title;
+          b.author = document.getElementById('edit-author').value.trim();
+          b.genre = document.getElementById('edit-genre').value.trim();
+          b.publisher = document.getElementById('edit-publisher').value.trim();
+          b.year = document.getElementById('edit-year').value.trim();
+          b.totalPages = Number(document.getElementById('edit-pages').value) || b.totalPages;
+          b.status = document.getElementById('edit-status').value;
+          b.finishedAt = document.getElementById('edit-finished-at').value;
+          if (b.status === 'lido' && !b.finishedAt) b.finishedAt = new Date().toISOString().slice(0,10);
+          b.collectionIds = getSelectedCols('edit-collections');
+          if (state.editCustomCover) b.coverDataUrl = state.editCustomCover;
+          await FolioDB.saveBook(b); closeModal('edit-modal'); await reloadData(); renderCurrentView(); toast('Alterações salvas.');
+        });
+
+        document.getElementById('new-collection-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const inp = document.getElementById('new-collection-name'), name = inp.value.trim(); if (!name) return;
+          await FolioDB.saveCollection({ id: uid(), name, createdAt: new Date().toISOString() });
+          inp.value = ''; await reloadData(); renderCollectionsManager(); renderCurrentView(); toast('Coleção criada.');
+        });
+
+        document.getElementById('settings-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const th = document.getElementById('set-app-theme').value;
+          await FolioDB.setSetting('appTheme', th);
+          await FolioDB.setSetting('libraryName', document.getElementById('set-library-name').value.trim() || 'Biblioteca Particular');
+          await FolioDB.setSetting('annualGoal', Math.max(1, Number(document.getElementById('set-annual-goal').value) || 12));
+          closeModal('settings-modal'); await reloadData(); renderCurrentView(); toast('Preferências atualizadas.');
+        });
+
+        document.getElementById('btn-export-backup').addEventListener('click', () => {
+          const payload = { exportedAt:new Date().toISOString(), app:'Folio', libraryName:state.libraryName, annualGoal:state.annualGoal, collections:state.collections, history:state.history, booksMetadata:state.books, wishlist:state.wishlist };
+          const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+          const a = document.createElement('a'); a.href = url; a.download = `folio-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 3000); toast('Backup exportado.');
+        });
+
+        document.getElementById('btn-import-backup').addEventListener('click', () => document.getElementById('import-backup-input').click());
+        document.getElementById('import-backup-input').addEventListener('change', async e => {
+          const f = e.target.files[0]; if (!f) return;
+          try {
+            const d = JSON.parse(await f.text());
+            if (Array.isArray(d.collections)) for (const c of d.collections) await FolioDB.saveCollection(c);
+            if (Array.isArray(d.booksMetadata)) for (const b of d.booksMetadata) await FolioDB.saveBook(b);
+            if (Array.isArray(d.history)) for (const h of d.history) await FolioDB.addHistoryEntry(h);
+            if (Array.isArray(d.wishlist)) await FolioDB.setSetting('wishlistBooks', d.wishlist);
+            await reloadData(); renderCurrentView(); toast('Backup restaurado.');
+          } catch (_) { toast('Backup inválido.'); }
+        });
+
+        document.getElementById('reader-close').addEventListener('click', closePdfReader);
+        document.getElementById('reader-prev-btn').addEventListener('click', () => goToReaderPage(state.reader.currentPage - 1));
+        document.getElementById('reader-next-btn').addEventListener('click', () => goToReaderPage(state.reader.currentPage + 1));
+        document.getElementById('reader-prev-zone').addEventListener('click', () => goToReaderPage(state.reader.currentPage - 1));
+        document.getElementById('reader-next-zone').addEventListener('click', () => goToReaderPage(state.reader.currentPage + 1));
+        document.getElementById('reader-page-slider').addEventListener('change', e => goToReaderPage(Number(e.target.value), true));
+        document.getElementById('reader-page-input').addEventListener('change', e => goToReaderPage(Number(e.target.value), true));
+        document.getElementById('reader-zoom-in').addEventListener('click', () => { state.reader.fitMode='custom'; state.reader.scale=Math.min(3.5,state.reader.scale*1.2); updateReaderControls(); renderReaderPage(state.reader.currentPage); });
+        document.getElementById('reader-zoom-out').addEventListener('click', () => { state.reader.fitMode='custom'; state.reader.scale=Math.max(.45,state.reader.scale/1.2); updateReaderControls(); renderReaderPage(state.reader.currentPage); });
+        document.getElementById('reader-zoom-fit').addEventListener('click', () => { state.reader.fitMode='width'; renderReaderPage(state.reader.currentPage).then(updateReaderControls); });
+        document.getElementById('reader-bookmark-btn').addEventListener('click', toggleBookmark);
+        document.getElementById('reader-fullscreen-btn').addEventListener('click', toggleFullscreen);
+        document.querySelectorAll('[data-reader-theme]').forEach(b => b.addEventListener('click', () => setReaderTheme(b.dataset.readerTheme)));
+        document.getElementById('reader-toc-btn').addEventListener('click', () => { document.getElementById('reader-drawer').classList.toggle('open'); renderReaderDrawer(); });
+        document.getElementById('reader-drawer-close').addEventListener('click', () => document.getElementById('reader-drawer').classList.remove('open'));
+        document.querySelectorAll('[data-drawer-tab]').forEach(t => t.addEventListener('click', () => { state.reader.drawerTab=t.dataset.drawerTab; document.querySelectorAll('[data-drawer-tab]').forEach(x=>x.classList.toggle('active',x===t)); renderReaderDrawer(); }));
+        document.getElementById('reader-canvas-wrapper').addEventListener('click', () => document.getElementById('pdf-reader').classList.toggle('chrome-hidden'));
+
+        let sx = 0, sy = 0; const stEl = document.getElementById('reader-stage');
+        stEl.addEventListener('touchstart', e => { if (e.touches.length===1) { sx=e.touches[0].clientX; sy=e.touches[0].clientY; } }, { passive:true });
+        stEl.addEventListener('touchend', e => { if (e.changedTouches.length!==1||state.reader.fitMode!=='width') return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if (Math.abs(dx)>65&&Math.abs(dy)<50) goToReaderPage(state.reader.currentPage+(dx<0?1:-1)); }, { passive:true });
+
+        window.addEventListener('keydown', e => {
+          if (!state.reader.isOpen || e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA') return;
+          if (e.key==='ArrowRight'||e.key==='PageDown') { e.preventDefault(); goToReaderPage(state.reader.currentPage+1); }
+          else if (e.key==='ArrowLeft'||e.key==='PageUp') { e.preventDefault(); goToReaderPage(state.reader.currentPage-1); }
+          else if (e.key==='+'||e.key==='=') document.getElementById('reader-zoom-in').click();
+          else if (e.key==='-') document.getElementById('reader-zoom-out').click();
+          else if (e.key.toLowerCase()==='f') toggleFullscreen();
+          else if (e.key==='Escape') { if (document.getElementById('reader-drawer').classList.contains('open')) document.getElementById('reader-drawer').classList.remove('open'); else closePdfReader(); }
+        });
+
+        let rt; window.addEventListener('resize', () => { if (!state.reader.isOpen||state.reader.fitMode!=='width') return; clearTimeout(rt); rt=setTimeout(()=>renderReaderPage(state.reader.currentPage),160); });
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        await FolioDB.init();
+        await reloadData();
+        bindGlobalEvents();
+        renderCurrentView();
+      });
+    })();
+  </script>
+</body>
+</html>
